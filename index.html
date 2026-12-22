@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Романтичное интерактивное приглашение на свидание с выбором даты и времени." />
+  <meta name="theme-color" content="#fbd4e2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Crect x='1' y='0' width='2' height='1' fill='%23e02048'/%3E%3Crect x='4' y='0' width='2' height='1' fill='%23e02048'/%3E%3Crect x='0' y='1' width='7' height='2' fill='%23e02048'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23ffc4d4'/%3E%3Crect x='1' y='3' width='5' height='1' fill='%23e02048'/%3E%3Crect x='2' y='4' width='3' height='1' fill='%23b81438'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23b81438'/%3E%3C/svg%3E" />
+  <title>Пойдешь со мной на свидание? ♡</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-cream: #fff5ee;
+      --bg-blush: #ffdce8;
+      --bg-rose: #f9c4d7;
+      --bg-peach: #ffe3d3;
+
+      --ink-primary: #4a1e2e;
+      --ink-secondary: rgba(74, 30, 46, 0.72);
+      --ink-muted: rgba(74, 30, 46, 0.52);
+
+      --accent-rose: #e02048;
+      --accent-coral: #ff5474;
+      --accent-soft: #ff8ea5;
+
+      /* Liquid Glass surface tokens */
+      --glass-bg: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.58) 0%,
+        rgba(255, 255, 255, 0.24) 52%,
+        rgba(255, 232, 240, 0.42) 100%
+      );
+      --glass-bg-strong: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(255, 255, 255, 0.34) 55%,
+        rgba(255, 234, 241, 0.48) 100%
+      );
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-border-soft: rgba(255, 255, 255, 0.48);
+      --glass-shadow:
+        0 20px 48px rgba(154, 48, 82, 0.14),
+        0 4px 14px rgba(154, 48, 82, 0.08),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+        inset 0 -1.5px 2px rgba(255, 192, 212, 0.38);
+      --glass-shadow-sm:
+        0 10px 26px rgba(154, 48, 82, 0.12),
+        0 2px 6px rgba(154, 48, 82, 0.07),
+        inset 0 1px 1px rgba(255, 255, 255, 0.92),
+        inset 0 -1px 1.5px rgba(255, 190, 212, 0.32);
+
+      --wheel-item-h: 44px;
+      --wheel-visible: 5;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+
+      --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      --font-pixel: 'Pixelify Sans', 'Courier New', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--bg-blush);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Romantic pastel gradient backdrop with gentle organic warmth */
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(255, 248, 240, 0.95) 0%, rgba(255, 248, 240, 0) 52%),
+        radial-gradient(circle at 82% 20%, rgba(255, 214, 229, 0.92) 0%, rgba(255, 214, 229, 0) 48%),
+        radial-gradient(circle at 22% 84%, rgba(255, 222, 206, 0.85) 0%, rgba(255, 222, 206, 0) 50%),
+        radial-gradient(circle at 84% 82%, rgba(248, 192, 214, 0.88) 0%, rgba(248, 192, 214, 0) 52%),
+        linear-gradient(155deg, #fff5ee 0%, #ffe1ea 38%, #f8c9db 72%, #fde8db 100%);
+    }
+
+    .scene-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(54px);
+      opacity: 0.65;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .scene-orb--1 {
+      width: 68vw;
+      max-width: 460px;
+      aspect-ratio: 1;
+      top: -12%;
+      left: -14%;
+      background: rgba(255, 244, 232, 0.9);
+      animation: orbDriftA 18s ease-in-out infinite alternate;
+    }
+
+    .scene-orb--2 {
+      width: 62vw;
+      max-width: 420px;
+      aspect-ratio: 1;
+      bottom: -10%;
+      right: -12%;
+      background: rgba(255, 168, 194, 0.6);
+      animation: orbDriftB 21s ease-in-out infinite alternate;
+    }
+
+    .scene-orb--3 {
+      width: 50vw;
+      max-width: 340px;
+      aspect-ratio: 1;
+      top: 42%;
+      left: 55%;
+      background: rgba(255, 210, 190, 0.55);
+      animation: orbDriftA 24s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes orbDriftA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(28px, 24px, 0) scale(1.08); }
+    }
+
+    @keyframes orbDriftB {
+      0% { transform: translate3d(0, 0, 0) scale(1.02); }
+      100% { transform: translate3d(-26px, -22px, 0) scale(0.95); }
+    }
+
+    /* Pixel-art floating background layer */
+    .pixel-sky {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pixel-sprite {
+      position: absolute;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      opacity: var(--op, 0.88);
+      transform-origin: center;
+      filter: drop-shadow(0 4px 10px rgba(202, 72, 114, 0.14));
+      animation: floatPixel var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+
+    @keyframes floatPixel {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(var(--rot-a, -4deg)) scale(1);
+      }
+      50% {
+        transform: translate3d(var(--dx, 4px), calc(var(--dy, -10px) * 0.6), 0) rotate(var(--rot-b, 4deg)) scale(1.04);
+      }
+      100% {
+        transform: translate3d(calc(var(--dx, 4px) * -0.5), var(--dy, -10px), 0) rotate(var(--rot-a, -4deg)) scale(0.98);
+      }
+    }
+
+    /* Subtle pixel sparkle twinkle */
+    .pixel-sprite--sparkle {
+      animation: twinklePixel var(--dur, 4.4s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes twinklePixel {
+      0%, 100% {
+        opacity: calc(var(--op, 0.85) * 0.52);
+        transform: scale(0.84) rotate(0deg);
+      }
+      50% {
+        opacity: var(--op, 0.95);
+        transform: scale(1.12) rotate(0deg);
+      }
+    }
+
+    /* Central large pixel red heart */
+    .heart-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transform: translate3d(0, -17vh, 0) scale(0.84);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .heart-stage.is-screen-2 {
+      transform: translate3d(0, -33vh, 0) scale(0.46);
+    }
+
+    .heart-stage.is-screen-3 {
+      transform: translate3d(0, -17vh, 0) scale(0.95);
+    }
+
+    .heart-aura {
+      position: absolute;
+      width: min(86vw, 410px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 68, 108, 0.34) 0%,
+        rgba(255, 118, 150, 0.16) 42%,
+        rgba(255, 160, 185, 0) 72%
+      );
+      filter: blur(22px);
+      transform-origin: center;
+      will-change: transform, opacity;
+      animation: auraIdle 4.2s ease-in-out infinite;
+    }
+
+    .heart-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(78vw, 356px);
+      aspect-ratio: 15 / 13;
+      will-change: transform;
+      transform-origin: center 54%;
+      filter:
+        drop-shadow(0 24px 36px rgba(196, 26, 66, 0.24))
+        drop-shadow(0 6px 14px rgba(122, 14, 42, 0.16));
+      animation: heartIdle 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Interactive heart tap on Screen 3 */
+    .heart-stage.is-screen-3 .heart-wrap {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .heart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+      image-rendering: pixelated;
+    }
+
+    /* Ambient heart breathing (Screens 1 & 2) */
+    @keyframes heartIdle {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    @keyframes auraIdle {
+      0%, 100% { transform: scale(0.96); opacity: 0.78; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    /* Pulsing heart on Screen 3 (calm, smooth measured pulse) */
+    .heart-stage.is-screen-3 .heart-wrap {
+      animation: beatCalm 1.75s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+    .heart-stage.is-screen-3 .heart-aura {
+      animation: auraCalm 1.75s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+    @keyframes beatCalm {
+      0%, 100% { transform: scale(0.98); }
+      42% { transform: scale(1.085); }
+      72% { transform: scale(1.015); }
+    }
+    @keyframes auraCalm {
+      0%, 100% { transform: scale(0.94); opacity: 0.68; }
+      42% { transform: scale(1.16); opacity: 1; }
+      72% { transform: scale(1); opacity: 0.78; }
+    }
+
+    /* App Shell & Screens */
+    .app {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding:
+        calc(24px + var(--safe-top))
+        calc(20px + var(--safe-right))
+        calc(28px + var(--safe-bottom))
+        calc(20px + var(--safe-left));
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 22px, 0) scale(0.96);
+      transition:
+        opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.64s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.58s;
+      visibility: hidden;
+    }
+
+    .screen.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.64s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0s;
+      visibility: visible;
+    }
+
+    .screen--hero {
+      justify-content: flex-end;
+      padding-bottom: calc(92px + var(--safe-bottom));
+    }
+
+    .screen--picker {
+      justify-content: flex-end;
+      padding-bottom: calc(50px + var(--safe-bottom));
+    }
+
+    .screen--finale {
+      justify-content: flex-end;
+      padding-bottom: calc(74px + var(--safe-bottom));
+    }
+
+    /* Allow taps on the visible pulsing heart above the finale card */
+    .screen--finale.is-active {
+      pointer-events: none;
+    }
+
+    .screen--finale.is-active > * {
+      pointer-events: auto;
+    }
+
+    /* Liquid Glass Surface */
+    .glass-card {
+      position: relative;
+      width: 100%;
+      max-width: 392px;
+      padding: 28px 24px 26px;
+      border-radius: 32px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        130deg,
+        rgba(255, 255, 255, 0.58) 0%,
+        rgba(255, 255, 255, 0.14) 28%,
+        rgba(255, 255, 255, 0) 58%,
+        rgba(255, 214, 228, 0.24) 100%
+      );
+      pointer-events: none;
+    }
+
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.96) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      pointer-events: none;
+    }
+
+    .glass-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-card--hero {
+      padding: 28px 22px 26px;
+      background: linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.62) 0%,
+        rgba(255, 255, 255, 0.30) 52%,
+        rgba(255, 234, 242, 0.46) 100%
+      );
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+    }
+
+    .glass-card--picker {
+      padding: 26px 18px 22px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+    }
+
+    .glass-card--finale {
+      padding: 24px 22px 22px;
+      background: linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(255, 255, 255, 0.24) 52%,
+        rgba(255, 232, 240, 0.40) 100%
+      );
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+    }
+
+    /* Typography */
+    .pixel-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-pixel);
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #c2234b;
+      margin-bottom: 12px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .hero-title {
+      font-family: var(--font-sans);
+      font-size: clamp(1.62rem, 6.4vw, 2.05rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      text-wrap: balance;
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.55);
+    }
+
+    .hero-title .pixel-accent {
+      font-family: var(--font-pixel);
+      font-weight: 600;
+      font-size: 1.06em;
+      color: #d61f49;
+      letter-spacing: 0.01em;
+    }
+
+    .card-title {
+      font-size: clamp(1.28rem, 5vw, 1.48rem);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      text-wrap: balance;
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.42;
+      color: var(--ink-secondary);
+    }
+
+    /* Liquid Glass Buttons */
+    .actions-row {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 54px;
+      position: relative;
+    }
+
+    .glass-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 118px;
+      height: 52px;
+      padding: 0 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      box-shadow: var(--glass-shadow-sm);
+      overflow: hidden;
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1),
+        box-shadow 0.25s ease,
+        background 0.25s ease,
+        opacity 0.25s ease;
+      touch-action: manipulation;
+    }
+
+    .glass-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.62) 0%,
+        rgba(255, 255, 255, 0.08) 48%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      pointer-events: none;
+    }
+
+    .glass-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 48%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-22deg);
+      pointer-events: none;
+      transition: left 0.65s ease;
+    }
+
+    .glass-btn:hover::after {
+      left: 130%;
+    }
+
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    .glass-btn--yes {
+      color: #ffffff;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 84, 122, 0.84) 0%,
+        rgba(224, 32, 72, 0.88) 100%
+      );
+      border-color: rgba(255, 224, 232, 0.85);
+      box-shadow:
+        0 14px 30px rgba(224, 32, 72, 0.30),
+        0 3px 8px rgba(154, 20, 52, 0.18),
+        inset 0 1.5px 1px rgba(255, 232, 238, 0.78),
+        inset 0 -2px 4px rgba(140, 12, 42, 0.25);
+      text-shadow: 0 1px 2px rgba(140, 14, 42, 0.28);
+    }
+
+    .glass-btn--yes:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow:
+        0 18px 34px rgba(224, 32, 72, 0.36),
+        0 4px 12px rgba(154, 20, 52, 0.20),
+        inset 0 1.5px 1.5px rgba(255, 240, 244, 0.86);
+    }
+
+    .glass-btn--no {
+      color: var(--ink-primary);
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.62) 0%,
+        rgba(255, 238, 244, 0.42) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.84);
+      z-index: 40;
+      user-select: none;
+    }
+
+    .glass-btn--no.is-escaped {
+      position: fixed;
+      margin: 0;
+      will-change: left, top, transform;
+      transition:
+        left 0.34s cubic-bezier(0.22, 1.32, 0.36, 1),
+        top 0.34s cubic-bezier(0.22, 1.32, 0.36, 1),
+        transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1),
+        opacity 0.25s ease;
+    }
+
+    .glass-btn--no.is-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scale(0.7) !important;
+    }
+
+    .glass-btn--full {
+      width: 100%;
+      margin-top: 18px;
+      height: 54px;
+      font-size: 1.04rem;
+    }
+
+    /* Placeholder keeps «Да» perfectly centered after «Нет» escapes */
+    .no-btn-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+
+    /* iOS Wheel Picker (Screen 2) */
+    .picker-labels {
+      display: grid;
+      grid-template-columns: 1.75fr 0.72fr 16px 0.72fr;
+      align-items: center;
+      padding: 0 6px;
+      margin-top: 18px;
+      margin-bottom: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .picker-shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.75fr 0.72fr 16px 0.72fr;
+      align-items: center;
+      height: calc(var(--wheel-item-h) * var(--wheel-visible));
+      padding: 0 6px;
+      border-radius: 22px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.26) 0%,
+        rgba(255, 245, 249, 0.42) 50%,
+        rgba(255, 255, 255, 0.26) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      box-shadow:
+        inset 0 2px 12px rgba(154, 48, 82, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+    }
+
+    /* Glass lens highlight band across the selected middle row */
+    .picker-lens {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      height: var(--wheel-item-h);
+      transform: translateY(-50%);
+      border-radius: 14px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.74) 0%,
+        rgba(255, 240, 246, 0.46) 55%,
+        rgba(255, 255, 255, 0.62) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 6px 18px rgba(186, 48, 88, 0.11),
+        inset 0 1px 1px rgba(255, 255, 255, 1),
+        inset 0 -1px 1px rgba(255, 188, 210, 0.35);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wheel-colon {
+      position: relative;
+      z-index: 2;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+      text-align: center;
+      pointer-events: none;
+      transform: translateY(-1px);
+    }
+
+    .wheel {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      touch-action: pan-y;
+      cursor: grab;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.36) 20%,
+        rgba(0, 0, 0, 1) 42%,
+        rgba(0, 0, 0, 1) 58%,
+        rgba(0, 0, 0, 0.36) 80%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.36) 20%,
+        rgba(0, 0, 0, 1) 42%,
+        rgba(0, 0, 0, 1) 58%,
+        rgba(0, 0, 0, 0.36) 80%,
+        transparent 100%
+      );
+    }
+
+    .wheel:focus {
+      outline: none;
+    }
+
+    .wheel:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 2px rgba(224, 32, 72, 0.26);
+      border-radius: 14px;
+    }
+
+    .wheel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wheel.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+    }
+
+    .wheel-track {
+      padding-top: calc(var(--wheel-item-h) * 2);
+      padding-bottom: calc(var(--wheel-item-h) * 2);
+    }
+
+    .wheel-item {
+      height: var(--wheel-item-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transform-origin: center;
+      transition: color 0.16s ease, font-weight 0.16s ease;
+      cursor: pointer;
+    }
+
+    .wheel-item.is-selected {
+      font-weight: 800;
+      color: #b4163e;
+    }
+
+    .picker-preview {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+
+    /* Screen 3: Finale Summary Pill */
+    .finale-date-pill {
+      margin: 14px auto 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(255, 232, 240, 0.56) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 8px 20px rgba(186, 40, 82, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 1);
+      font-size: 1rem;
+      font-weight: 800;
+      color: #b8173f;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .finale-hint {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Subtle Telegram delivery status line */
+    .tg-status {
+      margin-top: 12px;
+      min-height: 18px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      transition: color 0.25s ease, opacity 0.25s ease;
+    }
+
+    .tg-status.is-sent {
+      color: #2f7d5b;
+    }
+
+    .tg-status.is-error {
+      color: #b43050;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 3px;
+    }
+
+    .fallback-confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Small compact phone tuning (e.g. iPhone SE 375x667) */
+    @media (max-height: 700px) {
+      .heart-stage {
+        transform: translate3d(0, -20vh, 0) scale(0.72);
+      }
+      .heart-stage.is-screen-2 {
+        transform: translate3d(0, -37vh, 0) scale(0.36);
+      }
+      .heart-stage.is-screen-3 {
+        transform: translate3d(0, -22vh, 0) scale(0.76);
+      }
+      .screen--hero {
+        padding-bottom: calc(54px + var(--safe-bottom));
+      }
+      .screen--picker {
+        padding-bottom: calc(20px + var(--safe-bottom));
+      }
+      .glass-card--picker {
+        padding: 20px 16px 18px;
+      }
+      .picker-labels {
+        margin-top: 12px;
+      }
+      .screen--finale {
+        padding-bottom: calc(40px + var(--safe-bottom));
+      }
+      .glass-card--finale {
+        padding: 18px 18px 16px;
+      }
+      .glass-btn--full {
+        margin-top: 12px;
+        height: 48px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .glass-btn {
+        min-width: 104px;
+        padding: 0 20px;
+      }
+      .no-btn-slot {
+        min-width: 104px;
+      }
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .scene-orb,
+      .pixel-sprite {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Soft Romantic Gradient Background -->
+  <div class="scene-bg" aria-hidden="true">
+    <div class="scene-orb scene-orb--1"></div>
+    <div class="scene-orb scene-orb--2"></div>
+    <div class="scene-orb scene-orb--3"></div>
+  </div>
+
+  <!-- Floating 8-bit Pixel-Art Decor (hearts, flowers, sparkles) -->
+  <div class="pixel-sky" id="pixelSky" aria-hidden="true"></div>
+
+  <!-- Central Large Pixel-Art Red Heart -->
+  <div class="heart-stage" id="heartStage" aria-hidden="true">
+    <div class="heart-aura"></div>
+    <div class="heart-wrap" id="heartTap" title="Нажми на сердечко">
+      <svg class="heart-svg" id="mainPixelHeart" viewBox="0 0 15 13" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="Пиксельное красное сердце"></svg>
+    </div>
+  </div>
+
+  <!-- Main Interactive App -->
+  <main class="app">
+    <!-- Screen 1: Main Question -->
+    <section class="screen screen--hero is-active" id="screen1" aria-label="Главный вопрос">
+      <div class="glass-card glass-card--hero">
+        <div class="pixel-kicker" aria-hidden="true">
+          <svg width="14" height="12" viewBox="0 0 7 6" shape-rendering="crispEdges">
+            <rect x="1" y="0" width="2" height="1" fill="#e02048"/>
+            <rect x="4" y="0" width="2" height="1" fill="#e02048"/>
+            <rect x="0" y="1" width="7" height="2" fill="#e02048"/>
+            <rect x="1" y="1" width="1" height="1" fill="#ff9fb4"/>
+            <rect x="1" y="3" width="5" height="1" fill="#e02048"/>
+            <rect x="2" y="4" width="3" height="1" fill="#c2183b"/>
+            <rect x="3" y="5" width="1" height="1" fill="#c2183b"/>
+          </svg>
+          <span>у меня есть вопрос</span>
+          <svg width="14" height="12" viewBox="0 0 7 6" shape-rendering="crispEdges">
+            <rect x="1" y="0" width="2" height="1" fill="#e02048"/>
+            <rect x="4" y="0" width="2" height="1" fill="#e02048"/>
+            <rect x="0" y="1" width="7" height="2" fill="#e02048"/>
+            <rect x="1" y="1" width="1" height="1" fill="#ff9fb4"/>
+            <rect x="1" y="3" width="5" height="1" fill="#e02048"/>
+            <rect x="2" y="4" width="3" height="1" fill="#c2183b"/>
+            <rect x="3" y="5" width="1" height="1" fill="#c2183b"/>
+          </svg>
+        </div>
+
+        <h1 class="hero-title">
+          Пойдешь со мной<br />на <span class="pixel-accent">свидание?</span>
+        </h1>
+
+        <div class="actions-row" id="actionsRow">
+          <button type="button" class="glass-btn glass-btn--yes" id="btnYes">
+            Да
+          </button>
+          <span class="no-btn-slot" id="noBtnSlot">
+            <button type="button" class="glass-btn glass-btn--no" id="btnNo">
+              Нет
+            </button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Date & Time iOS Wheel Picker -->
+    <section class="screen screen--picker" id="screen2" aria-label="Выбор даты и времени">
+      <div class="glass-card glass-card--picker">
+        <div class="pixel-kicker" aria-hidden="true">почти готово</div>
+        <h2 class="card-title">Выбери удобный день и время</h2>
+        <p class="card-subtitle">Прокрути барабаны и выбери идеальный момент</p>
+
+        <div class="picker-labels" aria-hidden="true">
+          <span>День</span>
+          <span>Час</span>
+          <span></span>
+          <span>Мин</span>
+        </div>
+
+        <div class="picker-shell" role="group" aria-label="Выбор даты и времени">
+          <div class="picker-lens" aria-hidden="true"></div>
+
+          <div class="wheel" id="wheelDate" role="listbox" aria-label="Дата" tabindex="0">
+            <div class="wheel-track" id="trackDate"></div>
+          </div>
+
+          <div class="wheel" id="wheelHour" role="listbox" aria-label="Часы" tabindex="0">
+            <div class="wheel-track" id="trackHour"></div>
+          </div>
+
+          <div class="wheel-colon" aria-hidden="true">:</div>
+
+          <div class="wheel" id="wheelMinute" role="listbox" aria-label="Минуты" tabindex="0">
+            <div class="wheel-track" id="trackMinute"></div>
+          </div>
+        </div>
+
+        <div class="picker-preview" id="pickerPreview" aria-live="polite"></div>
+
+        <button type="button" class="glass-btn glass-btn--yes glass-btn--full" id="btnConfirm">
+          Подтвердить
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 3: Finale Celebration -->
+    <section class="screen screen--finale" id="screen3" aria-label="Финальное сообщение">
+      <div class="glass-card glass-card--finale">
+        <div class="pixel-kicker" aria-hidden="true">♡ ура! ♡</div>
+        <h2 class="card-title">Я самый счастливый!</h2>
+        <p class="card-subtitle">Очень жду нашу встречу — будет волшебно</p>
+
+        <div class="finale-date-pill" id="finaleDateText"></div>
+        <p class="tg-status" id="tgStatus" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+         1. Configuration (Telegram Bot API)
+      --------------------------------------------------------------- */
+      const TELEGRAM_BOT_TOKEN = '9176679197:AAFfsFaM20ANISDhYLgXP-DCmreRkbnQKsQ';
+      const TELEGRAM_CHAT_ID = '1607010745';
+
+      /* ---------------------------------------------------------------
+         2. Crisp Pixel-Art Central Red Heart (15×13 matrix)
+      --------------------------------------------------------------- */
+      function renderMainPixelHeart() {
+        const svg = document.getElementById('mainPixelHeart');
+        if (!svg) return;
+
+        const palette = {
+          O: '#6f0f29', // deep ruby outline
+          D: '#b81438', // crimson shadow
+          R: '#e6224b', // rich red body
+          H: '#ff5273', // warm coral highlight
+          W: '#fff0f4', // crisp glossy specular dot
+          P: '#ffc4d4', // soft blush highlight
+        };
+
+        const rows = [
+          '..OOOO...OOOO..',
+          '.OHHHRO.ORRRRO.',
+          'OHPWWRROORRRRRO',
+          'OHWWWRRRRRRRRDO',
+          'OHRRRRRRRRRRRDO',
+          'ORRRRRRRRRRRRDO',
+          '.ORRRRRRRRRRDO.',
+          '..ORRRRRRRRDO..',
+          '...ORRRRRRDO...',
+          '....ORRRRDO....',
+          '.....ORRDO.....',
+          '......ODO......',
+          '.......O.......',
+        ];
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const frag = document.createDocumentFragment();
+
+        rows.forEach((row, y) => {
+          for (let x = 0; x < row.length; x++) {
+            const ch = row[x];
+            if (ch === '.' || !palette[ch]) continue;
+            const rect = document.createElementNS(ns, 'rect');
+            rect.setAttribute('x', String(x));
+            rect.setAttribute('y', String(y));
+            rect.setAttribute('width', '1.03');
+            rect.setAttribute('height', '1.03');
+            rect.setAttribute('fill', palette[ch]);
+            frag.appendChild(rect);
+          }
+        });
+
+        svg.appendChild(frag);
+      }
+
+      /* ---------------------------------------------------------------
+         3. Scattered Floating Pixel-Art Elements (Flowers, Hearts, Stars)
+      --------------------------------------------------------------- */
+      function renderPixelSky() {
+        const sky = document.getElementById('pixelSky');
+        if (!sky) return;
+
+        const sprites = {
+          heartPink: {
+            w: 7, h: 6,
+            palette: { R: '#f26a8d', H: '#ffb3c6', D: '#d8456c' },
+            rows: [
+              '.RR.RR.',
+              'RHRRRRR',
+              'RRRRRRD',
+              '.RRRRD.',
+              '..RRD..',
+              '...D...',
+            ],
+          },
+          heartCream: {
+            w: 7, h: 6,
+            palette: { R: '#ff8da6', H: '#fff1f4', D: '#eb6c8b' },
+            rows: [
+              '.RR.RR.',
+              'RHRRRRR',
+              'RRRRRRD',
+              '.RRRRD.',
+              '..RRD..',
+              '...D...',
+            ],
+          },
+          flowerSakura: {
+            w: 7, h: 7,
+            palette: { P: '#ff9cb5', L: '#ffd4e0', Y: '#ffd96b', S: '#f2789a' },
+            rows: [
+              '..PLP..',
+              '.PLLLP.',
+              'PLLPLLP',
+              'PLLYLLP',
+              'PSSLSSP',
+              '.PS.SP.',
+              '..P.P..',
+            ],
+          },
+          flowerDaisy: {
+            w: 7, h: 7,
+            palette: { W: '#fff9f5', P: '#ffe3ec', Y: '#ffcf5c', G: '#9bc49a' },
+            rows: [
+              '..WW...',
+              '.WPPW..',
+              'WPYPPW.',
+              '.WPPW..',
+              '..WG...',
+              '...GG..',
+              '..G....',
+            ],
+          },
+          sparkleGold: {
+            w: 7, h: 7,
+            palette: { W: '#fffdf7', Y: '#ffe38d', P: '#ffd0de' },
+            rows: [
+              '...W...',
+              '...Y...',
+              '..YWY..',
+              'WYYYYYW',
+              '..YWY..',
+              '...Y...',
+              '...W...',
+            ],
+          },
+          sparkleSmall: {
+            w: 5, h: 5,
+            palette: { W: '#ffffff', P: '#ffd2e1' },
+            rows: [
+              '..W..',
+              '..P..',
+              'WPWPW',
+              '..P..',
+              '..W..',
+            ],
+          },
+        };
+
+        const placements = [
+          { type: 'flowerSakura', left: '7%',  top: '8%',  size: 28, op: 0.90, dur: 8.2, delay: -1.1, dx: 5,  dy: -10, rotA: -7, rotB: 6 },
+          { type: 'sparkleGold',  left: '24%', top: '12%', size: 22, op: 0.88, dur: 4.5, delay: -0.6, twinkle: true },
+          { type: 'heartPink',    left: '79%', top: '9%',  size: 22, op: 0.86, dur: 7.4, delay: -2.4, dx: -5, dy: -11, rotA: 5,  rotB: -6 },
+          { type: 'sparkleSmall', left: '66%', top: '15%', size: 15, op: 0.84, dur: 3.8, delay: -1.9, twinkle: true },
+          { type: 'flowerDaisy',  left: '86%', top: '24%', size: 26, op: 0.88, dur: 9.0, delay: -3.2, dx: -4, dy: -8,  rotA: 6,  rotB: -5 },
+          { type: 'heartCream',   left: '11%', top: '27%', size: 18, op: 0.78, dur: 6.8, delay: -0.9, dx: 6,  dy: -9,  rotA: -8, rotB: 5 },
+          { type: 'sparkleSmall', left: '44%', top: '7%',  size: 14, op: 0.82, dur: 4.2, delay: -2.7, twinkle: true },
+
+          { type: 'sparkleGold',  left: '6%',  top: '48%', size: 20, op: 0.84, dur: 4.8, delay: -1.4, twinkle: true },
+          { type: 'heartPink',    left: '90%', top: '46%', size: 18, op: 0.78, dur: 7.9, delay: -4.1, dx: -5, dy: -10, rotA: -5, rotB: 7 },
+
+          { type: 'flowerDaisy',  left: '8%',  top: '76%', size: 27, op: 0.90, dur: 8.6, delay: -2.0, dx: 5,  dy: -10, rotA: -6, rotB: 7 },
+          { type: 'heartPink',    left: '22%', top: '86%', size: 21, op: 0.85, dur: 7.1, delay: -3.5, dx: 4,  dy: -12, rotA: 4,  rotB: -6 },
+          { type: 'sparkleSmall', left: '38%', top: '91%', size: 15, op: 0.80, dur: 4.0, delay: -0.5, twinkle: true },
+          { type: 'flowerSakura', left: '82%', top: '78%', size: 28, op: 0.88, dur: 8.8, delay: -1.6, dx: -5, dy: -11, rotA: 7,  rotB: -6 },
+          { type: 'sparkleGold',  left: '69%', top: '88%', size: 21, op: 0.86, dur: 4.7, delay: -2.9, twinkle: true },
+          { type: 'heartCream',   left: '54%', top: '84%', size: 17, op: 0.74, dur: 6.6, delay: -1.2, dx: 3,  dy: -8,  rotA: -6, rotB: 5 },
+          { type: 'sparkleSmall', left: '87%', top: '63%', size: 14, op: 0.78, dur: 3.6, delay: -2.2, twinkle: true },
+        ];
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const frag = document.createDocumentFragment();
+
+        placements.forEach((p) => {
+          const def = sprites[p.type];
+          const svg = document.createElementNS(ns, 'svg');
+          svg.setAttribute('viewBox', `0 0 ${def.w} ${def.h}`);
+          svg.setAttribute('width', String(p.size));
+          svg.setAttribute('height', String(Math.round((p.size * def.h) / def.w)));
+          svg.setAttribute('shape-rendering', 'crispEdges');
+          svg.classList.add('pixel-sprite');
+          if (p.twinkle) svg.classList.add('pixel-sprite--sparkle');
+
+          svg.style.left = p.left;
+          svg.style.top = p.top;
+          svg.style.setProperty('--op', String(p.op));
+          svg.style.setProperty('--dur', `${p.dur}s`);
+          svg.style.setProperty('--delay', `${p.delay}s`);
+          if (!p.twinkle) {
+            svg.style.setProperty('--dx', `${p.dx}px`);
+            svg.style.setProperty('--dy', `${p.dy}px`);
+            svg.style.setProperty('--rot-a', `${p.rotA}deg`);
+            svg.style.setProperty('--rot-b', `${p.rotB}deg`);
+          }
+
+          def.rows.forEach((row, y) => {
+            for (let x = 0; x < row.length; x++) {
+              const ch = row[x];
+              if (ch === '.' || !def.palette[ch]) continue;
+              const r = document.createElementNS(ns, 'rect');
+              r.setAttribute('x', String(x));
+              r.setAttribute('y', String(y));
+              r.setAttribute('width', '1.04');
+              r.setAttribute('height', '1.04');
+              r.setAttribute('fill', def.palette[ch]);
+              svg.appendChild(r);
+            }
+          });
+
+          frag.appendChild(svg);
+        });
+
+        sky.appendChild(frag);
+      }
+
+      /* ---------------------------------------------------------------
+         4. Screen Navigation
+      --------------------------------------------------------------- */
+      const screen1 = document.getElementById('screen1');
+      const screen2 = document.getElementById('screen2');
+      const screen3 = document.getElementById('screen3');
+      const heartStage = document.getElementById('heartStage');
+      const btnYes = document.getElementById('btnYes');
+      const btnNo = document.getElementById('btnNo');
+      const noBtnSlot = document.getElementById('noBtnSlot');
+      const btnConfirm = document.getElementById('btnConfirm');
+
+      let currentScreen = 1;
+
+      function goToScreen(num) {
+        currentScreen = num;
+        screen1.classList.toggle('is-active', num === 1);
+        screen2.classList.toggle('is-active', num === 2);
+        screen3.classList.toggle('is-active', num === 3);
+
+        heartStage.classList.toggle('is-screen-2', num === 2);
+        heartStage.classList.toggle('is-screen-3', num === 3);
+
+        if (num !== 1) {
+          btnNo.classList.add('is-hidden');
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         5. Elusive «Нет» Button Logic (Desktop & Mobile)
+      --------------------------------------------------------------- */
+      let noEscaped = false;
+      let dodgeCount = 0;
+      let lastDodgeAt = 0;
+
+      function rectsOverlap(a, b, pad) {
+        return !(
+          a.right + pad < b.left ||
+          a.left - pad > b.right ||
+          a.bottom + pad < b.top ||
+          a.top - pad > b.bottom
+        );
+      }
+
+      function dodgeNoButton(event) {
+        if (currentScreen !== 1) return;
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+
+        // Prevent duplicate firing from touchstart + pointerdown + click burst
+        const now = performance.now();
+        if (now - lastDodgeAt < 110) return;
+        lastDodgeAt = now;
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const edgePad = 18;
+        const topSafe = 24;
+        const bottomSafe = 28;
+        const yesPad = 24;
+
+        const noRect = btnNo.getBoundingClientRect();
+        const btnW = Math.max(noRect.width, 108);
+        const btnH = Math.max(noRect.height, 48);
+
+        // Lock slot size before detaching so «Да» stays rock steady
+        if (!noEscaped) {
+          noEscaped = true;
+          noBtnSlot.style.width = `${btnW}px`;
+          noBtnSlot.style.height = `${btnH}px`;
+
+          // Move to body so parent transforms/overflow never clip viewport placement
+          document.body.appendChild(btnNo);
+          btnNo.style.width = `${btnW}px`;
+          btnNo.style.height = `${btnH}px`;
+          btnNo.style.left = `${noRect.left}px`;
+          btnNo.style.top = `${noRect.top}px`;
+          btnNo.classList.add('is-escaped');
+          // Force layout flush so the first jump animates smoothly from its starting spot
+          void btnNo.offsetWidth;
+        }
+
+        const yesRect = btnYes.getBoundingClientRect();
+        const curX = parseFloat(btnNo.style.left) || noRect.left;
+        const curY = parseFloat(btnNo.style.top) || noRect.top;
+
+        const minX = edgePad;
+        const maxX = Math.max(edgePad, vw - btnW - edgePad);
+        const minY = topSafe;
+        const maxY = Math.max(topSafe, vh - btnH - bottomSafe);
+
+        const minJumpDist = Math.min(vw, vh) * 0.24;
+
+        let chosenX = minX;
+        let chosenY = minY;
+        let found = false;
+
+        for (let attempt = 0; attempt < 90; attempt++) {
+          const candX = minX + Math.random() * (maxX - minX);
+          const candY = minY + Math.random() * (maxY - minY);
+          const candRect = {
+            left: candX,
+            top: candY,
+            right: candX + btnW,
+            bottom: candY + btnH,
+          };
+
+          if (rectsOverlap(candRect, yesRect, yesPad)) continue;
+
+          const dist = Math.hypot(candX - curX, candY - curY);
+          if (attempt < 55 && dist < minJumpDist) continue;
+
+          chosenX = candX;
+          chosenY = candY;
+          found = true;
+          break;
+        }
+
+        // Guaranteed non-overlapping fallback across corners/edges
+        if (!found) {
+          const fallbackZones = [
+            { x: minX, y: minY },
+            { x: maxX, y: minY },
+            { x: minX, y: maxY },
+            { x: maxX, y: maxY },
+            { x: (minX + maxX) / 2, y: minY },
+            { x: (minX + maxX) / 2, y: maxY },
+          ];
+          let bestDist = -1;
+          fallbackZones.forEach((z) => {
+            const zRect = { left: z.x, top: z.y, right: z.x + btnW, bottom: z.y + btnH };
+            if (rectsOverlap(zRect, yesRect, 12)) return;
+            const d = Math.hypot(z.x - curX, z.y - curY);
+            if (d > bestDist) {
+              bestDist = d;
+              chosenX = z.x;
+              chosenY = z.y;
+            }
+          });
+        }
+
+        dodgeCount += 1;
+        const tilt = (Math.random() * 14 - 7).toFixed(1);
+        btnNo.style.left = `${Math.round(chosenX)}px`;
+        btnNo.style.top = `${Math.round(chosenY)}px`;
+        btnNo.style.transform = `rotate(${tilt}deg)`;
+
+        // Subtle encouraging nudge on «Да» (capped cleanly)
+        const yesScale = Math.min(1 + dodgeCount * 0.02, 1.12);
+        btnYes.style.transform = `scale(${yesScale.toFixed(3)})`;
+      }
+
+      // Desktop hover dodge
+      btnNo.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+          dodgeNoButton(e);
+        }
+      });
+
+      // Touch & click dodge fallback (never allows accidental selection)
+      btnNo.addEventListener('touchstart', dodgeNoButton, { passive: false });
+      btnNo.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') dodgeNoButton(e);
+      });
+      btnNo.addEventListener('click', dodgeNoButton);
+      btnNo.addEventListener('focus', () => {
+        if (currentScreen === 1) dodgeNoButton();
+      });
+
+      // Keep escaped «Нет» safely inside viewport if resized/rotated
+      window.addEventListener('resize', () => {
+        if (!noEscaped || currentScreen !== 1) return;
+        const bw = btnNo.offsetWidth || 110;
+        const bh = btnNo.offsetHeight || 50;
+        const curX = parseFloat(btnNo.style.left) || 18;
+        const curY = parseFloat(btnNo.style.top) || 24;
+        const clampedX = Math.max(16, Math.min(window.innerWidth - bw - 16, curX));
+        const clampedY = Math.max(20, Math.min(window.innerHeight - bh - 24, curY));
+        btnNo.style.left = `${clampedX}px`;
+        btnNo.style.top = `${clampedY}px`;
+      });
+
+      btnYes.addEventListener('click', () => {
+        btnYes.style.transform = '';
+        goToScreen(2);
+        // Align wheel scroll positions cleanly once Screen 2 becomes visible
+        requestAnimationFrame(() => {
+          dateWheel.refreshVisuals();
+          hourWheel.refreshVisuals();
+          minuteWheel.refreshVisuals();
+        });
+      });
+
+      /* ---------------------------------------------------------------
+         6. iOS Wheel Picker (scroll-snap + smooth 3D drum tilt)
+      --------------------------------------------------------------- */
+      const ITEM_HEIGHT = 44;
+      const DAY_NAMES_RU = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      const MONTH_NAMES_RU = [
+        'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
+        'июл', 'авг', 'сен', 'окт', 'ноя', 'дек',
+      ];
+
+      function buildDateOptions() {
+        const list = [];
+        const base = new Date();
+        base.setHours(12, 0, 0, 0);
+
+        for (let i = 0; i < 14; i++) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          const dayName = DAY_NAMES_RU[d.getDay()];
+          const dayNum = d.getDate();
+          const month = MONTH_NAMES_RU[d.getMonth()];
+          const label = `${dayName}, ${dayNum} ${month}`;
+          list.push({
+            value: label,
+            label,
+            isoDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`,
+          });
+        }
+        return list;
+      }
+
+      const dateOptions = buildDateOptions();
+      const hourOptions = Array.from({ length: 24 }, (_, i) => {
+        const v = String(i).padStart(2, '0');
+        return { value: v, label: v };
+      });
+      const minuteOptions = ['00', '15', '30', '45'].map((v) => ({ value: v, label: v }));
+
+      const previewEl = document.getElementById('pickerPreview');
+
+      function updatePreview() {
+        if (!dateWheel || !hourWheel || !minuteWheel) return;
+        const d = dateWheel.getValue();
+        const h = hourWheel.getValue();
+        const m = minuteWheel.getValue();
+        previewEl.textContent = `${d.label}  •  ${h.label}:${m.label}`;
+      }
+
+      function createWheel(wheelId, trackId, options, initialIndex, onChange) {
+        const wheel = document.getElementById(wheelId);
+        const track = document.getElementById(trackId);
+        const items = [];
+        let selectedIndex = initialIndex;
+        let rafId = null;
+
+        const frag = document.createDocumentFragment();
+        options.forEach((opt, idx) => {
+          const el = document.createElement('div');
+          el.className = 'wheel-item';
+          el.setAttribute('role', 'option');
+          el.setAttribute('aria-selected', idx === initialIndex ? 'true' : 'false');
+          el.textContent = opt.label;
+          el.addEventListener('click', () => {
+            if (dragMoved) return;
+            scrollToIndex(idx, true);
+          });
+          frag.appendChild(el);
+          items.push(el);
+        });
+        track.appendChild(frag);
+
+        function applyVisuals() {
+          const pos = wheel.scrollTop / ITEM_HEIGHT;
+          const clampedIdx = Math.max(0, Math.min(options.length - 1, Math.round(pos)));
+
+          if (clampedIdx !== selectedIndex) {
+            selectedIndex = clampedIdx;
+            if (onChange) onChange(options[selectedIndex], selectedIndex);
+          }
+
+          for (let i = 0; i < items.length; i++) {
+            const dist = i - pos;
+            const abs = Math.abs(dist);
+            const scale = Math.max(0.80, 1.05 - abs * 0.095);
+            const rotateX = Math.max(-52, Math.min(52, -dist * 21));
+            const opacity = Math.max(0.26, 1 - abs * 0.27);
+            const el = items[i];
+
+            el.style.transform = `perspective(260px) rotateX(${rotateX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+            el.style.opacity = opacity.toFixed(2);
+
+            const isSel = i === clampedIdx;
+            el.classList.toggle('is-selected', isSel);
+            el.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          }
+        }
+
+        function scheduleVisuals() {
+          if (rafId !== null) return;
+          rafId = requestAnimationFrame(() => {
+            rafId = null;
+            applyVisuals();
+          });
+        }
+
+        function scrollToIndex(idx, smooth) {
+          const safe = Math.max(0, Math.min(options.length - 1, idx));
+          wheel.scrollTo({
+            top: safe * ITEM_HEIGHT,
+            behavior: smooth ? 'smooth' : 'auto',
+          });
+        }
+
+        wheel.addEventListener('scroll', scheduleVisuals, { passive: true });
+
+        // Desktop click-and-drag wheel scrolling for buttery trackpad/mouse feel
+        let dragging = false;
+        let dragMoved = false;
+        let pointerCaptured = false;
+        let startY = 0;
+        let startScrollTop = 0;
+
+        wheel.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          dragging = true;
+          dragMoved = false;
+          pointerCaptured = false;
+          startY = e.clientY;
+          startScrollTop = wheel.scrollTop;
+        });
+
+        wheel.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dy = e.clientY - startY;
+          if (!dragMoved && Math.abs(dy) > 4) {
+            dragMoved = true;
+            wheel.classList.add('is-dragging');
+            try {
+              wheel.setPointerCapture(e.pointerId);
+              pointerCaptured = true;
+            } catch (_) {}
+          }
+          if (dragMoved) {
+            wheel.scrollTop = startScrollTop - dy;
+            scheduleVisuals();
+          }
+        });
+
+        function endDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          wheel.classList.remove('is-dragging');
+          if (pointerCaptured) {
+            try { wheel.releasePointerCapture(e.pointerId); } catch (_) {}
+            pointerCaptured = false;
+          }
+          if (dragMoved) {
+            const snapIdx = Math.round(wheel.scrollTop / ITEM_HEIGHT);
+            scrollToIndex(snapIdx, true);
+            setTimeout(() => { dragMoved = false; }, 60);
+          }
+        }
+
+        wheel.addEventListener('pointerup', endDrag);
+        wheel.addEventListener('pointercancel', endDrag);
+
+        // Keyboard arrow navigation
+        wheel.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            scrollToIndex(selectedIndex + 1, true);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            scrollToIndex(selectedIndex - 1, true);
+          }
+        });
+
+        // Initial position
+        wheel.scrollTop = initialIndex * ITEM_HEIGHT;
+        applyVisuals();
+
+        return {
+          getValue: () => options[selectedIndex],
+          getIndex: () => selectedIndex,
+          refreshVisuals: () => {
+            wheel.scrollTop = selectedIndex * ITEM_HEIGHT;
+            applyVisuals();
+          },
+        };
+      }
+
+      // Defaults: tomorrow at 19:00
+      let dateWheel = null;
+      let hourWheel = null;
+      let minuteWheel = null;
+
+      dateWheel = createWheel('wheelDate', 'trackDate', dateOptions, 1, updatePreview);
+      hourWheel = createWheel('wheelHour', 'trackHour', hourOptions, 19, updatePreview);
+      minuteWheel = createWheel('wheelMinute', 'trackMinute', minuteOptions, 0, updatePreview);
+      updatePreview();
+
+      /* ---------------------------------------------------------------
+         7. Confetti Celebration (canvas-confetti CDN + graceful guard)
+      --------------------------------------------------------------- */
+      const CONFETTI_COLORS = [
+        '#ff3e6c',
+        '#ff7aa2',
+        '#ffc2d4',
+        '#ffd966',
+        '#fff5ee',
+        '#ff9e7d',
+        '#e02048',
+      ];
+
+      /* Lightweight built-in Canvas confetti fallback if CDN is blocked/offline */
+      function fireFallbackConfetti(count) {
+        const canvas = document.createElement('canvas');
+        canvas.className = 'fallback-confetti-canvas';
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.scale(dpr, dpr);
+        document.body.appendChild(canvas);
+
+        const particles = Array.from({ length: count }, (_, i) => {
+          const side = i % 3;
+          const x = side === 0 ? w * 0.5 : side === 1 ? w * 0.04 : w * 0.96;
+          const y = side === 0 ? h * 0.44 : h * 0.68;
+          const angle =
+            side === 0
+              ? -Math.PI / 2 + (Math.random() - 0.5) * 1.6
+              : side === 1
+                ? -Math.PI / 3 + (Math.random() - 0.5) * 0.8
+                : (-2 * Math.PI) / 3 + (Math.random() - 0.5) * 0.8;
+          const speed = 7 + Math.random() * 11;
+          return {
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            size: 5 + Math.random() * 6,
+            color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.28,
+            life: 0,
+            maxLife: 110 + Math.random() * 55,
+          };
+        });
+
+        function tick() {
+          ctx.clearRect(0, 0, w, h);
+          let alive = 0;
+          for (const p of particles) {
+            if (p.life >= p.maxLife) continue;
+            alive++;
+            p.life++;
+            p.vy += 0.24;
+            p.vx *= 0.99;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            const alpha = Math.max(0, 1 - Math.max(0, p.life - p.maxLife * 0.62) / (p.maxLife * 0.38));
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+            ctx.restore();
+          }
+          if (alive > 0) {
+            requestAnimationFrame(tick);
+          } else {
+            canvas.remove();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function fireCelebrationConfetti() {
+        if (typeof window.confetti !== 'function') {
+          fireFallbackConfetti(140);
+          return;
+        }
+
+        // Immediate bright center explosion right on Confirm
+        window.confetti({
+          particleCount: 110,
+          spread: 86,
+          startVelocity: 44,
+          origin: { x: 0.5, y: 0.45 },
+          colors: CONFETTI_COLORS,
+          ticks: 230,
+          scalar: 1.08,
+        });
+
+        // Left & right party popper cannons
+        const sideWave = (delay, count, velocity) => {
+          setTimeout(() => {
+            if (typeof window.confetti !== 'function') return;
+            window.confetti({
+              particleCount: count,
+              angle: 60,
+              spread: 64,
+              startVelocity: velocity,
+              origin: { x: 0.02, y: 0.70 },
+              colors: CONFETTI_COLORS,
+              ticks: 230,
+            });
+            window.confetti({
+              particleCount: count,
+              angle: 120,
+              spread: 64,
+              startVelocity: velocity,
+              origin: { x: 0.98, y: 0.70 },
+              colors: CONFETTI_COLORS,
+              ticks: 230,
+            });
+          }, delay);
+        };
+
+        sideWave(130, 62, 54);
+        sideWave(520, 48, 48);
+      }
+
+      /* ---------------------------------------------------------------
+         8. Telegram Bot API Notification (CORS-simple POST + GET fallback)
+      --------------------------------------------------------------- */
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+          return await fetch(url, {
+            ...options,
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined,
+          });
+        } finally {
+          if (timerId !== null) clearTimeout(timerId);
+        }
+      }
+
+      async function sendTelegramNotification(dateLabel, hourStr, minuteStr) {
+        const endpoint = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+        const messageText = [
+          '💌 Она сказала «Да»!',
+          '',
+          `📅 Дата: ${dateLabel}`,
+          `⏰ Время: ${hourStr}:${minuteStr}`,
+        ].join('\n');
+
+        // 1) CORS-simple POST (application/x-www-form-urlencoded — avoids OPTIONS preflight)
+        try {
+          const params = new URLSearchParams({
+            chat_id: String(TELEGRAM_CHAT_ID),
+            text: messageText,
+          });
+          const response = await fetchWithTimeout(endpoint, {
+            method: 'POST',
+            body: params,
+          }, 10000);
+          const data = await response.json().catch(() => null);
+          if (response.ok && data && data.ok) {
+            return { ok: true };
+          }
+          // Telegram answered with an API error (e.g. 403 / 400) — don't send duplicate request
+          const desc = (data && data.description) ? String(data.description) : `HTTP ${response.status}`;
+          console.warn('Telegram API error:', response.status, desc);
+          return { ok: false, status: response.status, description: desc };
+        } catch (postErr) {
+          console.warn('Telegram POST failed, trying GET fallback:', postErr);
+        }
+
+        // 2) Fallback GET request if POST failed due to network/proxy quirk
+        try {
+          const qs = new URLSearchParams({
+            chat_id: String(TELEGRAM_CHAT_ID),
+            text: messageText,
+          });
+          const response = await fetchWithTimeout(`${endpoint}?${qs.toString()}`, {
+            method: 'GET',
+          }, 10000);
+          const data = await response.json().catch(() => null);
+          if (response.ok && data && data.ok) {
+            return { ok: true };
+          }
+          const desc = (data && data.description) ? String(data.description) : `HTTP ${response.status}`;
+          console.warn('Telegram GET API error:', response.status, desc);
+          return { ok: false, status: response.status, description: desc };
+        } catch (getErr) {
+          console.warn('Telegram GET failed:', getErr);
+          return { ok: false, status: 0, description: 'network' };
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         9. Confirm Action -> Finale Celebration + Telegram Delivery
+      --------------------------------------------------------------- */
+      const finaleDateText = document.getElementById('finaleDateText');
+      const tgStatusEl = document.getElementById('tgStatus');
+      const heartTap = document.getElementById('heartTap');
+      let lastSelection = null;
+
+      async function dispatchAndRenderStatus(dateLabel, hourStr, minuteStr) {
+        tgStatusEl.className = 'tg-status';
+        tgStatusEl.textContent = 'Отправляю выбор…';
+        tgStatusEl.onclick = null;
+
+        const res = await sendTelegramNotification(dateLabel, hourStr, minuteStr);
+        if (res && res.ok) {
+          tgStatusEl.className = 'tg-status is-sent';
+          tgStatusEl.textContent = '✓ Отправлено в Telegram';
+          return;
+        }
+
+        tgStatusEl.className = 'tg-status is-error';
+        const d = (res && res.description) ? res.description.toLowerCase() : '';
+        if ((res && res.status === 403) || d.includes('initiate') || d.includes('chat not found')) {
+          tgStatusEl.textContent = 'Открой @romantick_bbot и нажми /start, затем нажми сюда';
+        } else {
+          tgStatusEl.textContent = 'Не удалось отправить в Telegram — нажми, чтобы повторить';
+        }
+        tgStatusEl.onclick = () => {
+          if (lastSelection) {
+            dispatchAndRenderStatus(lastSelection.date, lastSelection.hour, lastSelection.minute);
+          }
+        };
+      }
+
+      heartTap.addEventListener('click', () => {
+        if (currentScreen !== 3) return;
+        fireCelebrationConfetti();
+      });
+
+      btnConfirm.addEventListener('click', () => {
+        if (currentScreen !== 2) return;
+        const chosenDate = dateWheel.getValue();
+        const chosenHour = hourWheel.getValue();
+        const chosenMinute = minuteWheel.getValue();
+
+        lastSelection = {
+          date: chosenDate.label,
+          hour: chosenHour.label,
+          minute: chosenMinute.label,
+        };
+
+        finaleDateText.textContent = `${chosenDate.label} в ${chosenHour.label}:${chosenMinute.label}`;
+
+        // Transition immediately to Screen 3 with calm pulsing heart & bright confetti
+        goToScreen(3);
+        fireCelebrationConfetti();
+
+        // Dispatch Telegram notification asynchronously (never blocks transition)
+        dispatchAndRenderStatus(chosenDate.label, chosenHour.label, chosenMinute.label);
+      });
+
+      /* ---------------------------------------------------------------
+         10. Initialize Scene
+      --------------------------------------------------------------- */
+      renderMainPixelHeart();
+      renderPixelSky();
+    })();
+  </script>
+</body>
+</html>
