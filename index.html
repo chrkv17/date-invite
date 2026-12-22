@@ -12,7 +12,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
 
@@ -23,9 +23,9 @@
       --bg-rose: #f9c4d7;
       --bg-peach: #ffe3d3;
 
-      --ink-primary: #4a1e2e;
-      --ink-secondary: rgba(74, 30, 46, 0.72);
-      --ink-muted: rgba(74, 30, 46, 0.52);
+      --ink-primary: #3e1726;
+      --ink-secondary: rgba(62, 23, 38, 0.76);
+      --ink-muted: rgba(62, 23, 38, 0.54);
 
       --accent-rose: #e02048;
       --accent-coral: #ff5474;
@@ -65,8 +65,7 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
 
-      --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-      --font-pixel: 'Pixelify Sans', 'Courier New', monospace;
+      --font-sans: 'Onest', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
     }
 
     *, *::before, *::after {
@@ -153,6 +152,83 @@
       100% { transform: translate3d(-26px, -22px, 0) scale(0.95); }
     }
 
+    /* Soft silky diagonal light veil */
+    .scene-aurora {
+      position: absolute;
+      inset: -30%;
+      pointer-events: none;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0) 28%,
+        rgba(255, 250, 245, 0.36) 48%,
+        rgba(255, 210, 226, 0.22) 56%,
+        rgba(255, 255, 255, 0) 74%
+      );
+      will-change: transform, opacity;
+      animation: auroraSweep 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraSweep {
+      0% {
+        transform: translate3d(-12%, -6%, 0) rotate(-3deg);
+        opacity: 0.45;
+      }
+      100% {
+        transform: translate3d(12%, 8%, 0) rotate(3deg);
+        opacity: 0.85;
+      }
+    }
+
+    /* Floating translucent bokeh light pearls */
+    .bokeh-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bokeh-pearl {
+      position: absolute;
+      bottom: -80px;
+      width: var(--size, 28px);
+      height: var(--size, 28px);
+      left: var(--x, 50%);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 32% 30%,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 232, 240, 0.28) 54%,
+        rgba(255, 198, 218, 0.08) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 4px 16px rgba(224, 92, 134, 0.08);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: pearlRise var(--dur, 18s) linear var(--delay, 0s) infinite;
+    }
+
+    @keyframes pearlRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.75);
+        opacity: 0;
+      }
+      14% {
+        opacity: var(--op, 0.55);
+      }
+      50% {
+        transform: translate3d(var(--sway, 22px), -54vh, 0) scale(1);
+        opacity: var(--op, 0.55);
+      }
+      85% {
+        opacity: calc(var(--op, 0.55) * 0.75);
+      }
+      100% {
+        transform: translate3d(calc(var(--sway, 22px) * -0.7), -118vh, 0) scale(1.1);
+        opacity: 0;
+      }
+    }
+
     /* Pixel-art floating background layer */
     .pixel-sky {
       position: fixed;
@@ -169,34 +245,108 @@
       opacity: var(--op, 0.88);
       transform-origin: center;
       filter: drop-shadow(0 4px 10px rgba(202, 72, 114, 0.14));
+      will-change: transform, opacity;
       animation: floatPixel var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
     }
 
     @keyframes floatPixel {
       0% {
-        transform: translate3d(0, 0, 0) rotate(var(--rot-a, -4deg)) scale(1);
+        transform: translate3d(0, 0, 0) rotate(var(--rot-a, -5deg)) scale(1);
       }
       50% {
-        transform: translate3d(var(--dx, 4px), calc(var(--dy, -10px) * 0.6), 0) rotate(var(--rot-b, 4deg)) scale(1.04);
+        transform: translate3d(var(--dx, 5px), calc(var(--dy, -10px) * 0.6), 0) rotate(var(--rot-b, 5deg)) scale(1.04);
       }
       100% {
-        transform: translate3d(calc(var(--dx, 4px) * -0.5), var(--dy, -10px), 0) rotate(var(--rot-a, -4deg)) scale(0.98);
+        transform: translate3d(calc(var(--dx, 5px) * -0.5), var(--dy, -10px), 0) rotate(var(--rot-a, -5deg)) scale(0.98);
       }
     }
 
-    /* Subtle pixel sparkle twinkle */
+    /* Distinct twinkle animation for pixel sparkles */
     .pixel-sprite--sparkle {
-      animation: twinklePixel var(--dur, 4.4s) ease-in-out var(--delay, 0s) infinite;
+      animation: twinklePixel var(--dur, 4.2s) ease-in-out var(--delay, 0s) infinite;
     }
 
     @keyframes twinklePixel {
       0%, 100% {
-        opacity: calc(var(--op, 0.85) * 0.52);
-        transform: scale(0.84) rotate(0deg);
+        opacity: calc(var(--op, 0.85) * 0.35);
+        transform: scale(0.76) rotate(0deg);
       }
       50% {
-        opacity: var(--op, 0.95);
-        transform: scale(1.12) rotate(0deg);
+        opacity: var(--op, 0.96);
+        transform: scale(1.16) rotate(8deg);
+      }
+    }
+
+    /* Gentle breeze sway for pixel flowers */
+    .pixel-sprite--flower {
+      transform-origin: 50% 85%;
+      animation: flowerSway var(--dur, 7.6s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+
+    @keyframes flowerSway {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(var(--rot-a, -8deg));
+      }
+      50% {
+        transform: translate3d(var(--dx, 4px), -5px, 0) rotate(0deg);
+      }
+      100% {
+        transform: translate3d(calc(var(--dx, 4px) * -0.6), -1px, 0) rotate(var(--rot-b, 8deg));
+      }
+    }
+
+    /* Falling sakura petals drifting diagonally */
+    .pixel-sprite--petal {
+      top: -40px;
+      opacity: 0;
+      animation: petalFall var(--dur, 13s) linear var(--delay, 0s) infinite;
+    }
+
+    @keyframes petalFall {
+      0% {
+        transform: translate3d(0, -10px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: var(--op, 0.8);
+      }
+      35% {
+        transform: translate3d(var(--drift, 36px), 36vh, 0) rotate(95deg);
+      }
+      70% {
+        transform: translate3d(calc(var(--drift, 36px) * -0.4), 74vh, 0) rotate(210deg);
+        opacity: var(--op, 0.72);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 36px) * 0.8), 112vh, 0) rotate(320deg);
+        opacity: 0;
+      }
+    }
+
+    /* Soft mini hearts floating gently upward */
+    .pixel-sprite--riser {
+      bottom: -36px;
+      opacity: 0;
+      animation: heartFloatUp var(--dur, 15s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes heartFloatUp {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.8) rotate(-6deg);
+        opacity: 0;
+      }
+      14% {
+        opacity: var(--op, 0.65);
+      }
+      45% {
+        transform: translate3d(var(--drift, 18px), -44vh, 0) scale(1.04) rotate(8deg);
+      }
+      82% {
+        opacity: calc(var(--op, 0.65) * 0.7);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 18px) * -0.6), -110vh, 0) scale(0.9) rotate(-8deg);
+        opacity: 0;
       }
     }
 
@@ -364,6 +514,56 @@
       pointer-events: auto;
     }
 
+    /* Minimal 3-step progress dots */
+    .step-dots {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 16px rgba(154, 48, 82, 0.08);
+      pointer-events: none;
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(214, 34, 78, 0.25);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+    }
+
+    .step-dot.is-active {
+      width: 20px;
+      background: #e02048;
+      box-shadow: 0 0 8px rgba(224, 32, 72, 0.38);
+    }
+
+    /* Smooth gentle entrance on initial load */
+    @keyframes gentleAppear {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .screen--hero.is-active .glass-card--hero {
+      animation: gentleAppear 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     /* Liquid Glass Surface */
     .glass-card {
       position: relative;
@@ -398,17 +598,25 @@
     .glass-card::after {
       content: "";
       position: absolute;
-      top: 0;
-      left: 12%;
-      right: 12%;
-      height: 1px;
+      top: -40%;
+      left: -80%;
+      width: 46%;
+      height: 180%;
       background: linear-gradient(
         90deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.96) 50%,
+        rgba(255, 255, 255, 0.32) 50%,
         rgba(255, 255, 255, 0) 100%
       );
+      transform: rotate(22deg);
       pointer-events: none;
+      animation: cardSheen 8.5s ease-in-out 1.4s infinite;
+    }
+
+    @keyframes cardSheen {
+      0%, 72% { left: -80%; opacity: 0; }
+      78% { opacity: 1; }
+      100% { left: 140%; opacity: 0; }
     }
 
     .glass-card > * {
@@ -447,53 +655,54 @@
       -webkit-backdrop-filter: blur(18px) saturate(170%);
     }
 
-    /* Typography */
+    /* Typography — clean, modern & effortless to read */
     .pixel-kicker {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-family: var(--font-pixel);
-      font-size: 0.92rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      color: #c2234b;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #c21e47;
       margin-bottom: 12px;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
     }
 
     .hero-title {
       font-family: var(--font-sans);
-      font-size: clamp(1.62rem, 6.4vw, 2.05rem);
-      font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: -0.025em;
+      font-size: clamp(1.66rem, 6.7vw, 2.08rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.022em;
       color: var(--ink-primary);
       text-wrap: balance;
-      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.55);
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.58);
     }
 
     .hero-title .pixel-accent {
-      font-family: var(--font-pixel);
-      font-weight: 600;
-      font-size: 1.06em;
-      color: #d61f49;
-      letter-spacing: 0.01em;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 1em;
+      color: #d61c46;
+      letter-spacing: -0.02em;
     }
 
     .card-title {
-      font-size: clamp(1.28rem, 5vw, 1.48rem);
-      font-weight: 800;
-      line-height: 1.24;
-      letter-spacing: -0.02em;
+      font-size: clamp(1.3rem, 5.2vw, 1.52rem);
+      font-weight: 700;
+      line-height: 1.26;
+      letter-spacing: -0.018em;
       color: var(--ink-primary);
       text-wrap: balance;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .card-subtitle {
-      font-size: 0.9rem;
-      font-weight: 500;
-      line-height: 1.42;
+      font-size: 0.94rem;
+      font-weight: 400;
+      line-height: 1.48;
       color: var(--ink-secondary);
     }
 
@@ -590,6 +799,15 @@
         inset 0 1.5px 1px rgba(255, 232, 238, 0.78),
         inset 0 -2px 4px rgba(140, 12, 42, 0.25);
       text-shadow: 0 1px 2px rgba(140, 14, 42, 0.28);
+    }
+
+    .glass-btn--yes::after {
+      animation: btnShine 5.6s ease-in-out 2s infinite;
+    }
+
+    @keyframes btnShine {
+      0%, 74% { left: -60%; }
+      100% { left: 130%; }
     }
 
     .glass-btn--yes:hover {
@@ -922,7 +1140,11 @@
     /* Reduced motion accessibility */
     @media (prefers-reduced-motion: reduce) {
       .scene-orb,
-      .pixel-sprite {
+      .scene-aurora,
+      .bokeh-pearl,
+      .pixel-sprite,
+      .glass-card::after,
+      .glass-btn--yes::after {
         animation: none !important;
       }
     }
@@ -934,10 +1156,21 @@
     <div class="scene-orb scene-orb--1"></div>
     <div class="scene-orb scene-orb--2"></div>
     <div class="scene-orb scene-orb--3"></div>
+    <div class="scene-aurora"></div>
   </div>
 
-  <!-- Floating 8-bit Pixel-Art Decor (hearts, flowers, sparkles) -->
+  <!-- Translucent Floating Bokeh Pearls -->
+  <div class="bokeh-layer" id="bokehLayer" aria-hidden="true"></div>
+
+  <!-- Floating 8-bit Pixel-Art Decor (petals, flowers, hearts, sparkles) -->
   <div class="pixel-sky" id="pixelSky" aria-hidden="true"></div>
+
+  <!-- Minimal Step Indicator -->
+  <div class="step-dots" id="stepDots" aria-hidden="true">
+    <span class="step-dot is-active" data-step="1"></span>
+    <span class="step-dot" data-step="2"></span>
+    <span class="step-dot" data-step="3"></span>
+  </div>
 
   <!-- Central Large Pixel-Art Red Heart -->
   <div class="heart-stage" id="heartStage" aria-hidden="true">
@@ -1188,27 +1421,60 @@
               '..W..',
             ],
           },
+          petalPink: {
+            w: 5, h: 4,
+            palette: { P: '#ffacc4', L: '#ffdbe6' },
+            rows: [
+              '.PL..',
+              'PLLP.',
+              '.PLP.',
+              '..P..',
+            ],
+          },
+          petalCream: {
+            w: 4, h: 3,
+            palette: { P: '#ffc8da', W: '#fff5f8' },
+            rows: [
+              '.PW.',
+              'PWWP',
+              '.PP.',
+            ],
+          },
         };
 
         const placements = [
-          { type: 'flowerSakura', left: '7%',  top: '8%',  size: 28, op: 0.90, dur: 8.2, delay: -1.1, dx: 5,  dy: -10, rotA: -7, rotB: 6 },
-          { type: 'sparkleGold',  left: '24%', top: '12%', size: 22, op: 0.88, dur: 4.5, delay: -0.6, twinkle: true },
-          { type: 'heartPink',    left: '79%', top: '9%',  size: 22, op: 0.86, dur: 7.4, delay: -2.4, dx: -5, dy: -11, rotA: 5,  rotB: -6 },
-          { type: 'sparkleSmall', left: '66%', top: '15%', size: 15, op: 0.84, dur: 3.8, delay: -1.9, twinkle: true },
-          { type: 'flowerDaisy',  left: '86%', top: '24%', size: 26, op: 0.88, dur: 9.0, delay: -3.2, dx: -4, dy: -8,  rotA: 6,  rotB: -5 },
-          { type: 'heartCream',   left: '11%', top: '27%', size: 18, op: 0.78, dur: 6.8, delay: -0.9, dx: 6,  dy: -9,  rotA: -8, rotB: 5 },
-          { type: 'sparkleSmall', left: '44%', top: '7%',  size: 14, op: 0.82, dur: 4.2, delay: -2.7, twinkle: true },
+          // Swaying flowers framing corners
+          { type: 'flowerSakura', left: '6%',  top: '8%',  size: 28, op: 0.90, dur: 7.4, delay: -1.1, mode: 'flower', dx: 4,  rotA: -8, rotB: 7 },
+          { type: 'flowerDaisy',  left: '86%', top: '24%', size: 26, op: 0.88, dur: 8.4, delay: -3.2, mode: 'flower', dx: -4, rotA: 7,  rotB: -6 },
+          { type: 'flowerDaisy',  left: '7%',  top: '77%', size: 27, op: 0.90, dur: 8.0, delay: -2.0, mode: 'flower', dx: 5,  rotA: -7, rotB: 8 },
+          { type: 'flowerSakura', left: '83%', top: '79%', size: 28, op: 0.88, dur: 7.9, delay: -1.6, mode: 'flower', dx: -5, rotA: 8,  rotB: -7 },
 
-          { type: 'sparkleGold',  left: '6%',  top: '48%', size: 20, op: 0.84, dur: 4.8, delay: -1.4, twinkle: true },
-          { type: 'heartPink',    left: '90%', top: '46%', size: 18, op: 0.78, dur: 7.9, delay: -4.1, dx: -5, dy: -10, rotA: -5, rotB: 7 },
+          // Twinkling sparkles
+          { type: 'sparkleGold',  left: '23%', top: '12%', size: 21, op: 0.88, dur: 3.9, delay: -0.6, mode: 'sparkle' },
+          { type: 'sparkleSmall', left: '66%', top: '15%', size: 15, op: 0.84, dur: 3.2, delay: -1.9, mode: 'sparkle' },
+          { type: 'sparkleSmall', left: '43%', top: '9%',  size: 14, op: 0.82, dur: 4.1, delay: -2.7, mode: 'sparkle' },
+          { type: 'sparkleGold',  left: '6%',  top: '48%', size: 19, op: 0.84, dur: 4.4, delay: -1.4, mode: 'sparkle' },
+          { type: 'sparkleSmall', left: '38%', top: '92%', size: 15, op: 0.80, dur: 3.5, delay: -0.5, mode: 'sparkle' },
+          { type: 'sparkleGold',  left: '69%', top: '89%', size: 20, op: 0.86, dur: 4.6, delay: -2.9, mode: 'sparkle' },
+          { type: 'sparkleSmall', left: '88%', top: '62%', size: 14, op: 0.78, dur: 3.1, delay: -2.2, mode: 'sparkle' },
 
-          { type: 'flowerDaisy',  left: '8%',  top: '76%', size: 27, op: 0.90, dur: 8.6, delay: -2.0, dx: 5,  dy: -10, rotA: -6, rotB: 7 },
-          { type: 'heartPink',    left: '22%', top: '86%', size: 21, op: 0.85, dur: 7.1, delay: -3.5, dx: 4,  dy: -12, rotA: 4,  rotB: -6 },
-          { type: 'sparkleSmall', left: '38%', top: '91%', size: 15, op: 0.80, dur: 4.0, delay: -0.5, twinkle: true },
-          { type: 'flowerSakura', left: '82%', top: '78%', size: 28, op: 0.88, dur: 8.8, delay: -1.6, dx: -5, dy: -11, rotA: 7,  rotB: -6 },
-          { type: 'sparkleGold',  left: '69%', top: '88%', size: 21, op: 0.86, dur: 4.7, delay: -2.9, twinkle: true },
-          { type: 'heartCream',   left: '54%', top: '84%', size: 17, op: 0.74, dur: 6.6, delay: -1.2, dx: 3,  dy: -8,  rotA: -6, rotB: 5 },
-          { type: 'sparkleSmall', left: '87%', top: '63%', size: 14, op: 0.78, dur: 3.6, delay: -2.2, twinkle: true },
+          // Soft bobbing corner hearts
+          { type: 'heartPink',    left: '80%', top: '10%', size: 22, op: 0.86, dur: 6.8, delay: -2.4, mode: 'float', dx: -5, dy: -11, rotA: 5,  rotB: -6 },
+          { type: 'heartCream',   left: '11%', top: '28%', size: 18, op: 0.78, dur: 6.4, delay: -0.9, mode: 'float', dx: 6,  dy: -9,  rotA: -8, rotB: 5 },
+          { type: 'heartPink',    left: '90%', top: '45%', size: 18, op: 0.78, dur: 7.4, delay: -4.1, mode: 'float', dx: -5, dy: -10, rotA: -5, rotB: 7 },
+          { type: 'heartPink',    left: '21%', top: '87%', size: 20, op: 0.84, dur: 6.9, delay: -3.5, mode: 'float', dx: 4,  dy: -12, rotA: 4,  rotB: -6 },
+
+          // Drifting sakura petals falling diagonally
+          { type: 'petalPink',    left: '14%', size: 14, op: 0.76, dur: 13.5, delay: -1.5,  mode: 'petal', drift: 38 },
+          { type: 'petalCream',   left: '34%', size: 12, op: 0.72, dur: 16.0, delay: -8.2,  mode: 'petal', drift: -32 },
+          { type: 'petalPink',    left: '58%', size: 13, op: 0.74, dur: 14.5, delay: -4.8,  mode: 'petal', drift: 42 },
+          { type: 'petalCream',   left: '74%', size: 12, op: 0.70, dur: 17.5, delay: -11.6, mode: 'petal', drift: -36 },
+          { type: 'petalPink',    left: '89%', size: 14, op: 0.68, dur: 15.2, delay: -6.4,  mode: 'petal', drift: -40 },
+
+          // Tiny delicate hearts floating gently upward from the bottom
+          { type: 'heartCream',   left: '15%', size: 13, op: 0.56, dur: 16.5, delay: -3.0,  mode: 'riser', drift: 18 },
+          { type: 'heartPink',    left: '48%', size: 11, op: 0.48, dur: 19.0, delay: -10.5, mode: 'riser', drift: -16 },
+          { type: 'heartCream',   left: '77%', size: 13, op: 0.52, dur: 17.8, delay: -6.8,  mode: 'riser', drift: -20 },
         ];
 
         const ns = 'http://www.w3.org/2000/svg';
@@ -1222,18 +1488,25 @@
           svg.setAttribute('height', String(Math.round((p.size * def.h) / def.w)));
           svg.setAttribute('shape-rendering', 'crispEdges');
           svg.classList.add('pixel-sprite');
-          if (p.twinkle) svg.classList.add('pixel-sprite--sparkle');
+          if (p.mode && p.mode !== 'float') svg.classList.add(`pixel-sprite--${p.mode}`);
 
           svg.style.left = p.left;
-          svg.style.top = p.top;
+          if (p.top) svg.style.top = p.top;
           svg.style.setProperty('--op', String(p.op));
           svg.style.setProperty('--dur', `${p.dur}s`);
           svg.style.setProperty('--delay', `${p.delay}s`);
-          if (!p.twinkle) {
+
+          if (p.mode === 'float') {
             svg.style.setProperty('--dx', `${p.dx}px`);
             svg.style.setProperty('--dy', `${p.dy}px`);
             svg.style.setProperty('--rot-a', `${p.rotA}deg`);
             svg.style.setProperty('--rot-b', `${p.rotB}deg`);
+          } else if (p.mode === 'flower') {
+            svg.style.setProperty('--dx', `${p.dx}px`);
+            svg.style.setProperty('--rot-a', `${p.rotA}deg`);
+            svg.style.setProperty('--rot-b', `${p.rotB}deg`);
+          } else if (p.mode === 'petal' || p.mode === 'riser') {
+            svg.style.setProperty('--drift', `${p.drift}px`);
           }
 
           def.rows.forEach((row, y) => {
@@ -1256,6 +1529,35 @@
         sky.appendChild(frag);
       }
 
+      function renderBokehPearls() {
+        const layer = document.getElementById('bokehLayer');
+        if (!layer) return;
+
+        const pearls = [
+          { x: '8%',  size: 46, op: 0.42, dur: 22, delay: -3,  sway: 24 },
+          { x: '22%', size: 22, op: 0.55, dur: 16, delay: -11, sway: -18 },
+          { x: '36%', size: 34, op: 0.36, dur: 24, delay: -6,  sway: 22 },
+          { x: '52%', size: 18, op: 0.52, dur: 15, delay: -13, sway: -14 },
+          { x: '66%', size: 52, op: 0.34, dur: 26, delay: -9,  sway: -26 },
+          { x: '81%', size: 28, op: 0.48, dur: 19, delay: -4,  sway: 20 },
+          { x: '91%', size: 20, op: 0.50, dur: 17, delay: -14, sway: -16 },
+        ];
+
+        const frag = document.createDocumentFragment();
+        pearls.forEach((b) => {
+          const el = document.createElement('span');
+          el.className = 'bokeh-pearl';
+          el.style.setProperty('--x', b.x);
+          el.style.setProperty('--size', `${b.size}px`);
+          el.style.setProperty('--op', String(b.op));
+          el.style.setProperty('--dur', `${b.dur}s`);
+          el.style.setProperty('--delay', `${b.delay}s`);
+          el.style.setProperty('--sway', `${b.sway}px`);
+          frag.appendChild(el);
+        });
+        layer.appendChild(frag);
+      }
+
       /* ---------------------------------------------------------------
          4. Screen Navigation
       --------------------------------------------------------------- */
@@ -1270,6 +1572,8 @@
 
       let currentScreen = 1;
 
+      const stepDots = Array.from(document.querySelectorAll('.step-dot'));
+
       function goToScreen(num) {
         currentScreen = num;
         screen1.classList.toggle('is-active', num === 1);
@@ -1278,6 +1582,10 @@
 
         heartStage.classList.toggle('is-screen-2', num === 2);
         heartStage.classList.toggle('is-screen-3', num === 3);
+
+        stepDots.forEach((dot) => {
+          dot.classList.toggle('is-active', Number(dot.getAttribute('data-step')) === num);
+        });
 
         if (num !== 1) {
           btnNo.classList.add('is-hidden');
@@ -1915,6 +2223,7 @@
          10. Initialize Scene
       --------------------------------------------------------------- */
       renderMainPixelHeart();
+      renderBokehPearls();
       renderPixelSky();
     })();
   </script>
