@@ -1282,10 +1282,9 @@
       'use strict';
 
       /* ---------------------------------------------------------------
-         1. Configuration (Telegram Bot API)
+         1. Configuration (same-origin backend endpoint — no secrets here!)
       --------------------------------------------------------------- */
-      const TELEGRAM_BOT_TOKEN = '9176679197:AAFfsFaM20ANISDhYLgXP-DCmreRkbnQKsQ';
-      const TELEGRAM_CHAT_ID = '1607010745';
+      const API_CONFIRM_ENDPOINT = '/api/confirm';
 
       /* ---------------------------------------------------------------
          2. Crisp Pixel-Art Central Red Heart (15×13 matrix)
@@ -2106,60 +2105,33 @@
       }
 
       async function sendTelegramNotification(dateLabel, hourStr, minuteStr) {
-        const endpoint = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
-        const messageText = [
-          '💌 Она сказала «Да»!',
-          '',
-          `📅 Дата: ${dateLabel}`,
-          `⏰ Время: ${hourStr}:${minuteStr}`,
-        ].join('\n');
-
-        // 1) CORS-simple POST (application/x-www-form-urlencoded — avoids OPTIONS preflight)
         try {
-          const params = new URLSearchParams({
-            chat_id: String(TELEGRAM_CHAT_ID),
-            text: messageText,
-          });
-          const response = await fetchWithTimeout(endpoint, {
+          const response = await fetchWithTimeout(API_CONFIRM_ENDPOINT, {
             method: 'POST',
-            body: params,
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              date: dateLabel,
+              hour: hourStr,
+              minute: minuteStr,
+            }),
           }, 10000);
           const data = await response.json().catch(() => null);
           if (response.ok && data && data.ok) {
             return { ok: true };
           }
-          // Telegram answered with an API error (e.g. 403 / 400) — don't send duplicate request
-          const desc = (data && data.description) ? String(data.description) : `HTTP ${response.status}`;
-          console.warn('Telegram API error:', response.status, desc);
+          const desc = (data && (data.error || data.description))
+            ? String(data.error || data.description)
+            : `HTTP ${response.status}`;
           return { ok: false, status: response.status, description: desc };
-        } catch (postErr) {
-          console.warn('Telegram POST failed, trying GET fallback:', postErr);
-        }
-
-        // 2) Fallback GET request if POST failed due to network/proxy quirk
-        try {
-          const qs = new URLSearchParams({
-            chat_id: String(TELEGRAM_CHAT_ID),
-            text: messageText,
-          });
-          const response = await fetchWithTimeout(`${endpoint}?${qs.toString()}`, {
-            method: 'GET',
-          }, 10000);
-          const data = await response.json().catch(() => null);
-          if (response.ok && data && data.ok) {
-            return { ok: true };
-          }
-          const desc = (data && data.description) ? String(data.description) : `HTTP ${response.status}`;
-          console.warn('Telegram GET API error:', response.status, desc);
-          return { ok: false, status: response.status, description: desc };
-        } catch (getErr) {
-          console.warn('Telegram GET failed:', getErr);
+        } catch (err) {
           return { ok: false, status: 0, description: 'network' };
         }
       }
 
       /* ---------------------------------------------------------------
-         9. Confirm Action -> Finale Celebration + Telegram Delivery
+         9. Confirm Action -> Finale Celebration + Server Notification
       --------------------------------------------------------------- */
       const finaleDateText = document.getElementById('finaleDateText');
       const tgStatusEl = document.getElementById('tgStatus');
@@ -2179,12 +2151,11 @@
         }
 
         tgStatusEl.className = 'tg-status is-error';
-        const d = (res && res.description) ? res.description.toLowerCase() : '';
-        if ((res && res.status === 403) || d.includes('initiate') || d.includes('chat not found')) {
-          tgStatusEl.textContent = 'Открой @romantick_bbot и нажми /start, затем нажми сюда';
-        } else {
-          tgStatusEl.textContent = 'Не удалось отправить в Telegram — нажми, чтобы повторить';
+        if (res && res.status === 429) {
+          tgStatusEl.textContent = 'Слишком много попыток — попробуй чуть позже';
+          return;
         }
+        tgStatusEl.textContent = 'Не удалось отправить — нажми, чтобы повторить';
         tgStatusEl.onclick = () => {
           if (lastSelection) {
             dispatchAndRenderStatus(lastSelection.date, lastSelection.hour, lastSelection.minute);
