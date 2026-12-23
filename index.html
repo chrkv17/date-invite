@@ -363,12 +363,12 @@
       transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
     }
 
-    .heart-stage.is-screen-2 {
-      transform: translate3d(0, -33vh, 0) scale(0.46);
+    .heart-stage.is-compact {
+      transform: translate3d(0, -35vh, 0) scale(0.38);
     }
 
-    .heart-stage.is-screen-3 {
-      transform: translate3d(0, -17vh, 0) scale(0.95);
+    .heart-stage.is-finale {
+      transform: translate3d(0, -19vh, 0) scale(0.90);
     }
 
     .heart-aura {
@@ -404,8 +404,8 @@
       pointer-events: none;
     }
 
-    /* Interactive heart tap on Screen 3 */
-    .heart-stage.is-screen-3 .heart-wrap {
+    /* Interactive heart tap on Finale screen */
+    .heart-stage.is-finale .heart-wrap {
       pointer-events: auto;
       cursor: pointer;
     }
@@ -429,11 +429,11 @@
       50% { transform: scale(1.08); opacity: 1; }
     }
 
-    /* Pulsing heart on Screen 3 (calm, smooth measured pulse) */
-    .heart-stage.is-screen-3 .heart-wrap {
+    /* Pulsing heart on Finale screen (calm, smooth measured pulse) */
+    .heart-stage.is-finale .heart-wrap {
       animation: beatCalm 1.75s cubic-bezier(0.37, 0, 0.63, 1) infinite;
     }
-    .heart-stage.is-screen-3 .heart-aura {
+    .heart-stage.is-finale .heart-aura {
       animation: auraCalm 1.75s cubic-bezier(0.37, 0, 0.63, 1) infinite;
     }
     @keyframes beatCalm {
@@ -463,20 +463,28 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
       padding:
-        calc(24px + var(--safe-top))
-        calc(20px + var(--safe-right))
-        calc(28px + var(--safe-bottom))
-        calc(20px + var(--safe-left));
+        calc(56px + var(--safe-top))
+        calc(18px + var(--safe-right))
+        calc(32px + var(--safe-bottom))
+        calc(18px + var(--safe-left));
       opacity: 0;
       pointer-events: none;
-      transform: translate3d(0, 22px, 0) scale(0.96);
+      transform: translate3d(42px, 6px, 0) scale(0.97);
       transition:
-        opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.64s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0s linear 0.58s;
+        opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.44s;
       visibility: hidden;
+    }
+
+    .screen.is-past {
+      transform: translate3d(-42px, 0, 0) scale(0.96);
+    }
+
+    .screen.is-future {
+      transform: translate3d(42px, 0, 0) scale(0.97);
     }
 
     .screen.is-active {
@@ -484,25 +492,22 @@
       pointer-events: auto;
       transform: translate3d(0, 0, 0) scale(1);
       transition:
-        opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.64s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
+        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.03s,
         visibility 0s linear 0s;
       visibility: visible;
     }
 
     .screen--hero {
-      justify-content: flex-end;
-      padding-bottom: calc(92px + var(--safe-bottom));
+      padding-bottom: calc(88px + var(--safe-bottom));
     }
 
-    .screen--picker {
-      justify-content: flex-end;
-      padding-bottom: calc(50px + var(--safe-bottom));
+    .screen--step {
+      padding-bottom: calc(34px + var(--safe-bottom));
     }
 
     .screen--finale {
-      justify-content: flex-end;
-      padding-bottom: calc(74px + var(--safe-bottom));
+      padding-bottom: calc(46px + var(--safe-bottom));
     }
 
     /* Allow taps on the visible pulsing heart above the finale card */
@@ -864,170 +869,484 @@
       flex-shrink: 0;
     }
 
-    /* iOS Wheel Picker (Screen 2) */
-    .picker-labels {
-      display: grid;
-      grid-template-columns: 1.75fr 0.72fr 16px 0.72fr;
+    /* Card top bar with compact Back button */
+    .card-nav {
+      display: flex;
       align-items: center;
-      padding: 0 6px;
-      margin-top: 18px;
-      margin-bottom: 6px;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      min-height: 32px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 12px 0 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.48);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .back-btn:active {
+      transform: scale(0.94);
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink-primary);
+    }
+
+    .step-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c21e47;
+    }
+
+    /* Interactive Choice Grid (Cuisine & Place) */
+    .choice-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .choice-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      min-height: 68px;
+      padding: 11px 12px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(255, 240, 246, 0.34) 100%
+      );
+      box-shadow:
+        0 6px 16px rgba(154, 48, 82, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      text-align: left;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition:
+        transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1),
+        border-color 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
+      touch-action: manipulation;
+    }
+
+    .choice-card:active {
+      transform: scale(0.96);
+    }
+
+    .choice-card.is-selected {
+      border-color: rgba(224, 32, 72, 0.62);
+      background: linear-gradient(
+        145deg,
+        rgba(255, 236, 243, 0.92) 0%,
+        rgba(255, 214, 228, 0.78) 100%
+      );
+      box-shadow:
+        0 10px 22px rgba(224, 32, 72, 0.16),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    .choice-card__top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .choice-card__icon {
+      font-size: 1.24rem;
+      line-height: 1;
+    }
+
+    .choice-card__check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(196, 40, 82, 0.26);
+      background: rgba(255, 255, 255, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.66rem;
+      color: transparent;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .choice-card.is-selected .choice-card__check {
+      background: #e02048;
+      border-color: #e02048;
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    .choice-card__title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+      margin-top: 3px;
+    }
+
+    .choice-card__desc {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+
+    /* Allergy Chip Cloud */
+    .chip-group {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.54);
+      box-shadow:
+        0 6px 14px rgba(154, 48, 82, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+      touch-action: manipulation;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.95);
+    }
+
+    .chip-btn.is-selected {
+      background: linear-gradient(145deg, rgba(255, 92, 128, 0.9), rgba(224, 32, 72, 0.92));
+      border-color: rgba(255, 224, 232, 0.9);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(224, 32, 72, 0.22);
+    }
+
+    .chip-btn--safe.is-selected {
+      background: linear-gradient(145deg, rgba(64, 174, 128, 0.88), rgba(44, 140, 102, 0.92));
+      border-color: rgba(222, 250, 238, 0.9);
+      box-shadow: 0 8px 18px rgba(44, 140, 102, 0.22);
+    }
+
+    /* Expandable Custom Input */
+    .custom-input-wrap {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      transform: translateY(-6px);
+      transition:
+        max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        margin-top 0.28s ease,
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .custom-input-wrap.is-open {
+      max-height: 82px;
+      opacity: 1;
+      margin-top: 12px;
+      transform: translateY(0);
+    }
+
+    .glass-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 15px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.68);
+      box-shadow:
+        inset 0 2px 6px rgba(154, 48, 82, 0.06),
+        0 4px 12px rgba(154, 48, 82, 0.05);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .glass-input::placeholder {
+      color: rgba(62, 23, 38, 0.42);
+    }
+
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(224, 32, 72, 0.55);
+      box-shadow: 0 0 0 3px rgba(224, 32, 72, 0.14);
+    }
+
+    /* Modern Date Strip + Time Slots Visual (Screen 4) */
+    .section-label {
+      margin-top: 14px;
+      margin-bottom: 7px;
+      text-align: left;
       font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--ink-muted);
+      padding-left: 2px;
     }
 
-    .picker-shell {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1.75fr 0.72fr 16px 0.72fr;
-      align-items: center;
-      height: calc(var(--wheel-item-h) * var(--wheel-visible));
-      padding: 0 6px;
-      border-radius: 22px;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.26) 0%,
-        rgba(255, 245, 249, 0.42) 50%,
-        rgba(255, 255, 255, 0.26) 100%
-      );
-      border: 1px solid rgba(255, 255, 255, 0.62);
-      box-shadow:
-        inset 0 2px 12px rgba(154, 48, 82, 0.07),
-        inset 0 1px 0 rgba(255, 255, 255, 0.72);
-      overflow: hidden;
-    }
-
-    /* Glass lens highlight band across the selected middle row */
-    .picker-lens {
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      top: 50%;
-      height: var(--wheel-item-h);
-      transform: translateY(-50%);
-      border-radius: 14px;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.74) 0%,
-        rgba(255, 240, 246, 0.46) 55%,
-        rgba(255, 255, 255, 0.62) 100%
-      );
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow:
-        0 6px 18px rgba(186, 48, 88, 0.11),
-        inset 0 1px 1px rgba(255, 255, 255, 1),
-        inset 0 -1px 1px rgba(255, 188, 210, 0.35);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .wheel-colon {
-      position: relative;
-      z-index: 2;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--ink-primary);
-      text-align: center;
-      pointer-events: none;
-      transform: translateY(-1px);
-    }
-
-    .wheel {
-      position: relative;
-      z-index: 2;
-      height: 100%;
-      overflow-y: auto;
-      scroll-snap-type: y mandatory;
-      overscroll-behavior-y: contain;
+    .day-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      touch-action: pan-y;
-      cursor: grab;
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(0, 0, 0, 0.36) 20%,
-        rgba(0, 0, 0, 1) 42%,
-        rgba(0, 0, 0, 1) 58%,
-        rgba(0, 0, 0, 0.36) 80%,
-        transparent 100%
-      );
-      mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(0, 0, 0, 0.36) 20%,
-        rgba(0, 0, 0, 1) 42%,
-        rgba(0, 0, 0, 1) 58%,
-        rgba(0, 0, 0, 0.36) 80%,
-        transparent 100%
-      );
     }
 
-    .wheel:focus {
-      outline: none;
-    }
-
-    .wheel:focus-visible {
-      outline: none;
-      box-shadow: inset 0 0 0 2px rgba(224, 32, 72, 0.26);
-      border-radius: 14px;
-    }
-
-    .wheel::-webkit-scrollbar {
+    .day-strip::-webkit-scrollbar {
       display: none;
     }
 
-    .wheel.is-dragging {
-      cursor: grabbing;
-      scroll-snap-type: none;
+    .day-pill {
+      flex: 0 0 58px;
+      height: 70px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.6) 0%,
+        rgba(255, 238, 245, 0.36) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      scroll-snap-align: start;
+      box-shadow: 0 6px 14px rgba(154, 48, 82, 0.06);
+      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      touch-action: manipulation;
     }
 
-    .wheel-track {
-      padding-top: calc(var(--wheel-item-h) * 2);
-      padding-bottom: calc(var(--wheel-item-h) * 2);
+    .day-pill:active {
+      transform: scale(0.94);
     }
 
-    .wheel-item {
-      height: var(--wheel-item-h);
+    .day-pill__dow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .day-pill__num {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-pill__mon {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .day-pill.is-selected {
+      background: linear-gradient(155deg, rgba(255, 86, 124, 0.92), rgba(224, 32, 72, 0.94));
+      border-color: rgba(255, 224, 232, 0.95);
+      box-shadow: 0 10px 22px rgba(224, 32, 72, 0.26);
+      transform: translateY(-2px);
+    }
+
+    .day-pill.is-selected .day-pill__dow,
+    .day-pill.is-selected .day-pill__num,
+    .day-pill.is-selected .day-pill__mon {
+      color: #ffffff;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .time-chip {
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.54);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(154, 48, 82, 0.05);
+      transition: transform 0.2s ease, background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+      touch-action: manipulation;
+    }
+
+    .time-chip:active {
+      transform: scale(0.95);
+    }
+
+    .time-chip.is-selected {
+      background: linear-gradient(145deg, rgba(255, 236, 243, 0.95), rgba(255, 208, 224, 0.85));
+      border-color: rgba(224, 32, 72, 0.62);
+      color: #b4163e;
+      box-shadow: 0 8px 16px rgba(224, 32, 72, 0.14);
+    }
+
+    .time-stepper {
+      margin-top: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 6px;
-      font-size: 1.04rem;
-      font-weight: 600;
-      color: var(--ink-primary);
-      scroll-snap-align: center;
-      scroll-snap-stop: always;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-      transform-origin: center;
-      transition: color 0.16s ease, font-weight 0.16s ease;
-      cursor: pointer;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.78);
     }
 
-    .wheel-item.is-selected {
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.74);
+      color: var(--ink-primary);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+      touch-action: manipulation;
+    }
+
+    .stepper-btn:active {
+      transform: scale(0.9);
+      background: rgba(255, 224, 234, 0.95);
+    }
+
+    .stepper-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 1.05rem;
       font-weight: 800;
       color: #b4163e;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stepper-sep {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink-muted);
     }
 
     .picker-preview {
-      margin-top: 14px;
+      margin-top: 12px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 16px;
+      padding: 7px 15px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.44);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      font-size: 0.88rem;
+      background: rgba(255, 255, 255, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--ink-primary);
       font-variant-numeric: tabular-nums;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+
+    /* Finale summary details */
+    .summary-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      font-size: 0.84rem;
+      line-height: 1.35;
+      color: var(--ink-primary);
+    }
+
+    .summary-row__icon {
+      font-size: 1rem;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .summary-row__text strong {
+      font-weight: 700;
+      color: #a6163a;
+    }
+
+    .step-hint {
+      margin-top: 9px;
+      min-height: 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #b43050;
     }
 
     /* Screen 3: Finale Summary Pill */
@@ -1097,26 +1416,34 @@
       .heart-stage {
         transform: translate3d(0, -20vh, 0) scale(0.72);
       }
-      .heart-stage.is-screen-2 {
-        transform: translate3d(0, -37vh, 0) scale(0.36);
+      .heart-stage.is-compact {
+        transform: translate3d(0, -39vh, 0) scale(0.3);
       }
-      .heart-stage.is-screen-3 {
-        transform: translate3d(0, -22vh, 0) scale(0.76);
+      .heart-stage.is-finale {
+        transform: translate3d(0, -24vh, 0) scale(0.72);
       }
       .screen--hero {
-        padding-bottom: calc(54px + var(--safe-bottom));
+        padding-bottom: calc(50px + var(--safe-bottom));
       }
-      .screen--picker {
-        padding-bottom: calc(20px + var(--safe-bottom));
+      .screen--step {
+        padding-bottom: calc(16px + var(--safe-bottom));
       }
       .glass-card--picker {
-        padding: 20px 16px 18px;
+        padding: 18px 14px 16px;
       }
-      .picker-labels {
-        margin-top: 12px;
+      .choice-card {
+        min-height: 60px;
+        padding: 9px 10px;
+      }
+      .day-pill {
+        flex: 0 0 54px;
+        height: 62px;
+      }
+      .time-chip {
+        height: 36px;
       }
       .screen--finale {
-        padding-bottom: calc(40px + var(--safe-bottom));
+        padding-bottom: calc(22px + var(--safe-bottom));
       }
       .glass-card--finale {
         padding: 18px 18px 16px;
@@ -1170,6 +1497,8 @@
     <span class="step-dot is-active" data-step="1"></span>
     <span class="step-dot" data-step="2"></span>
     <span class="step-dot" data-step="3"></span>
+    <span class="step-dot" data-step="4"></span>
+    <span class="step-dot" data-step="5"></span>
   </div>
 
   <!-- Central Large Pixel-Art Red Heart -->
@@ -1224,36 +1553,156 @@
       </div>
     </section>
 
-    <!-- Screen 2: Date & Time iOS Wheel Picker -->
-    <section class="screen screen--picker" id="screen2" aria-label="Выбор даты и времени">
+    <!-- Screen 2: Cuisine / Place Preferences -->
+    <section class="screen screen--step is-future" id="screen2" aria-label="Выбор кухни">
       <div class="glass-card glass-card--picker">
-        <div class="pixel-kicker" aria-hidden="true">почти готово</div>
-        <h2 class="card-title">Выбери удобный день и время</h2>
-        <p class="card-subtitle">Прокрути барабаны и выбери идеальный момент</p>
+        <div class="card-nav">
+          <button type="button" class="back-btn" data-back="1">‹ Назад</button>
+          <span class="step-badge">Шаг 1 из 3</span>
+        </div>
+        <h2 class="card-title">Куда пойдём покушать?</h2>
+        <p class="card-subtitle">Можно выбрать один или несколько вариантов</p>
 
-        <div class="picker-labels" aria-hidden="true">
-          <span>День</span>
-          <span>Час</span>
-          <span></span>
-          <span>Мин</span>
+        <div class="choice-grid" id="cuisineGrid" role="group" aria-label="Выбор кухни">
+          <button type="button" class="choice-card" data-cuisine="Грузинская" aria-pressed="false">
+            <div class="choice-card__top">
+              <span class="choice-card__icon" aria-hidden="true">🥟</span>
+              <span class="choice-card__check" aria-hidden="true">✓</span>
+            </div>
+            <span class="choice-card__title">Грузинская</span>
+            <span class="choice-card__desc">хинкали, хачапури</span>
+          </button>
+
+          <button type="button" class="choice-card" data-cuisine="Итальянская" aria-pressed="false">
+            <div class="choice-card__top">
+              <span class="choice-card__icon" aria-hidden="true">🍝</span>
+              <span class="choice-card__check" aria-hidden="true">✓</span>
+            </div>
+            <span class="choice-card__title">Итальянская</span>
+            <span class="choice-card__desc">паста, пицца</span>
+          </button>
+
+          <button type="button" class="choice-card" data-cuisine="McDonald’s / KFC" aria-pressed="false">
+            <div class="choice-card__top">
+              <span class="choice-card__icon" aria-hidden="true">🍔</span>
+              <span class="choice-card__check" aria-hidden="true">✓</span>
+            </div>
+            <span class="choice-card__title">McDonald’s / KFC</span>
+            <span class="choice-card__desc">уютный фастфуд</span>
+          </button>
+
+          <button type="button" class="choice-card" data-cuisine="Суши и роллы" aria-pressed="false">
+            <div class="choice-card__top">
+              <span class="choice-card__icon" aria-hidden="true">🍣</span>
+              <span class="choice-card__check" aria-hidden="true">✓</span>
+            </div>
+            <span class="choice-card__title">Суши и роллы</span>
+            <span class="choice-card__desc">азиатская кухня</span>
+          </button>
+
+          <button type="button" class="choice-card" data-cuisine="Кофейня и десерты" aria-pressed="false">
+            <div class="choice-card__top">
+              <span class="choice-card__icon" aria-hidden="true">☕</span>
+              <span class="choice-card__check" aria-hidden="true">✓</span>
+            </div>
+            <span class="choice-card__title">Кофейня</span>
+            <span class="choice-card__desc">кофе и десерты</span>
+          </button>
+
+          <button type="button" class="choice-card" data-cuisine="custom" id="btnCuisineCustom" aria-pressed="false">
+            <div class="choice-card__top">
+              <span class="choice-card__icon" aria-hidden="true">✨</span>
+              <span class="choice-card__check" aria-hidden="true">✓</span>
+            </div>
+            <span class="choice-card__title">Свой выбор</span>
+            <span class="choice-card__desc">напиши своё место</span>
+          </button>
         </div>
 
-        <div class="picker-shell" role="group" aria-label="Выбор даты и времени">
-          <div class="picker-lens" aria-hidden="true"></div>
+        <div class="custom-input-wrap" id="cuisineCustomWrap">
+          <input
+            type="text"
+            class="glass-input"
+            id="cuisineCustomInput"
+            maxlength="80"
+            placeholder="Например: пиццерия у парка или бургерная..."
+            aria-label="Свой вариант кухни или места"
+          />
+        </div>
 
-          <div class="wheel" id="wheelDate" role="listbox" aria-label="Дата" tabindex="0">
-            <div class="wheel-track" id="trackDate"></div>
-          </div>
+        <p class="step-hint" id="cuisineHint" aria-live="polite"></p>
+        <button type="button" class="glass-btn glass-btn--yes glass-btn--full" id="btnToAllergies">
+          Дальше
+        </button>
+      </div>
+    </section>
 
-          <div class="wheel" id="wheelHour" role="listbox" aria-label="Часы" tabindex="0">
-            <div class="wheel-track" id="trackHour"></div>
-          </div>
+    <!-- Screen 3: Allergies Check -->
+    <section class="screen screen--step is-future" id="screen3" aria-label="Аллергии">
+      <div class="glass-card glass-card--picker">
+        <div class="card-nav">
+          <button type="button" class="back-btn" data-back="2">‹ Назад</button>
+          <span class="step-badge">Шаг 2 из 3</span>
+        </div>
+        <h2 class="card-title">Есть ли у тебя аллергия?</h2>
+        <p class="card-subtitle">Чтобы всё точно было вкусно и комфортно</p>
 
-          <div class="wheel-colon" aria-hidden="true">:</div>
+        <div class="chip-group" id="allergyGroup" role="group" aria-label="Аллергии и ограничения">
+          <button type="button" class="chip-btn chip-btn--safe is-selected" data-allergy="none" aria-pressed="true">
+            ✓ Нет, всё отлично
+          </button>
+          <button type="button" class="chip-btn" data-allergy="Орехи" aria-pressed="false">🥜 Орехи</button>
+          <button type="button" class="chip-btn" data-allergy="Молочное / лактоза" aria-pressed="false">🥛 Молочное</button>
+          <button type="button" class="chip-btn" data-allergy="Морепродукты" aria-pressed="false">🦐 Морепродукты</button>
+          <button type="button" class="chip-btn" data-allergy="Глютен" aria-pressed="false">🌾 Глютен</button>
+          <button type="button" class="chip-btn" data-allergy="custom" id="btnAllergyCustom" aria-pressed="false">✍️ Свой вариант</button>
+        </div>
 
-          <div class="wheel" id="wheelMinute" role="listbox" aria-label="Минуты" tabindex="0">
-            <div class="wheel-track" id="trackMinute"></div>
-          </div>
+        <div class="custom-input-wrap" id="allergyCustomWrap">
+          <input
+            type="text"
+            class="glass-input"
+            id="allergyCustomInput"
+            maxlength="80"
+            placeholder="Напиши, на что аллергия или что не любишь..."
+            aria-label="Свой вариант аллергии"
+          />
+        </div>
+
+        <button type="button" class="glass-btn glass-btn--yes glass-btn--full" id="btnToDate">
+          Дальше
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 4: Modern Date Strip & Time Picker -->
+    <section class="screen screen--step is-future" id="screen4" aria-label="Выбор даты и времени">
+      <div class="glass-card glass-card--picker">
+        <div class="card-nav">
+          <button type="button" class="back-btn" data-back="3">‹ Назад</button>
+          <span class="step-badge">Шаг 3 из 3</span>
+        </div>
+        <h2 class="card-title">Когда тебе удобно?</h2>
+        <p class="card-subtitle">Выбери день и время встречи</p>
+
+        <div class="section-label">День</div>
+        <div class="day-strip" id="dayStrip" role="listbox" aria-label="Выбор дня"></div>
+
+        <div class="section-label">Быстрый выбор времени</div>
+        <div class="time-grid" id="timeGrid" role="group" aria-label="Время встречи"></div>
+
+        <div class="time-stepper" aria-label="Точная настройка времени">
+          <span class="stepper-group">
+            <button type="button" class="stepper-btn" id="hourDec" aria-label="Минус час">−</button>
+            <span class="stepper-val" id="hourVal">19</span>
+            <button type="button" class="stepper-btn" id="hourInc" aria-label="Плюс час">+</button>
+          </span>
+          <span class="stepper-sep">:</span>
+          <span class="stepper-group">
+            <button type="button" class="stepper-btn" id="minDec" aria-label="Минус 15 минут">−</button>
+            <span class="stepper-val" id="minVal">00</span>
+            <button type="button" class="stepper-btn" id="minInc" aria-label="Плюс 15 минут">+</button>
+          </span>
         </div>
 
         <div class="picker-preview" id="pickerPreview" aria-live="polite"></div>
@@ -1264,14 +1713,28 @@
       </div>
     </section>
 
-    <!-- Screen 3: Finale Celebration -->
-    <section class="screen screen--finale" id="screen3" aria-label="Финальное сообщение">
+    <!-- Screen 5: Finale Celebration -->
+    <section class="screen screen--finale is-future" id="screen5" aria-label="Финальное сообщение">
       <div class="glass-card glass-card--finale">
         <div class="pixel-kicker" aria-hidden="true">♡ ура! ♡</div>
         <h2 class="card-title">Я самый счастливый!</h2>
         <p class="card-subtitle">Очень жду нашу встречу — будет волшебно</p>
 
-        <div class="finale-date-pill" id="finaleDateText"></div>
+        <div class="summary-list" id="summaryList">
+          <div class="summary-row">
+            <span class="summary-row__icon" aria-hidden="true">📅</span>
+            <span class="summary-row__text" id="summaryDate"></span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__icon" aria-hidden="true">🍽</span>
+            <span class="summary-row__text" id="summaryCuisine"></span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__icon" aria-hidden="true">🌿</span>
+            <span class="summary-row__text" id="summaryAllergy"></span>
+          </div>
+        </div>
+
         <p class="tg-status" id="tgStatus" aria-live="polite"></p>
       </div>
     </section>
@@ -1560,9 +2023,14 @@
       /* ---------------------------------------------------------------
          4. Screen Navigation
       --------------------------------------------------------------- */
-      const screen1 = document.getElementById('screen1');
-      const screen2 = document.getElementById('screen2');
-      const screen3 = document.getElementById('screen3');
+      const screens = [
+        null,
+        document.getElementById('screen1'),
+        document.getElementById('screen2'),
+        document.getElementById('screen3'),
+        document.getElementById('screen4'),
+        document.getElementById('screen5'),
+      ];
       const heartStage = document.getElementById('heartStage');
       const btnYes = document.getElementById('btnYes');
       const btnNo = document.getElementById('btnNo');
@@ -1570,17 +2038,20 @@
       const btnConfirm = document.getElementById('btnConfirm');
 
       let currentScreen = 1;
-
       const stepDots = Array.from(document.querySelectorAll('.step-dot'));
 
       function goToScreen(num) {
         currentScreen = num;
-        screen1.classList.toggle('is-active', num === 1);
-        screen2.classList.toggle('is-active', num === 2);
-        screen3.classList.toggle('is-active', num === 3);
+        for (let i = 1; i <= 5; i++) {
+          const el = screens[i];
+          if (!el) continue;
+          el.classList.toggle('is-active', i === num);
+          el.classList.toggle('is-past', i < num);
+          el.classList.toggle('is-future', i > num);
+        }
 
-        heartStage.classList.toggle('is-screen-2', num === 2);
-        heartStage.classList.toggle('is-screen-3', num === 3);
+        heartStage.classList.toggle('is-compact', num >= 2 && num <= 4);
+        heartStage.classList.toggle('is-finale', num === 5);
 
         stepDots.forEach((dot) => {
           dot.classList.toggle('is-active', Number(dot.getAttribute('data-step')) === num);
@@ -1590,6 +2061,13 @@
           btnNo.classList.add('is-hidden');
         }
       }
+
+      document.querySelectorAll('[data-back]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.getAttribute('data-back'));
+          if (target >= 1 && target <= 4) goToScreen(target);
+        });
+      });
 
       /* ---------------------------------------------------------------
          5. Elusive «Нет» Button Logic (Desktop & Mobile)
@@ -1750,214 +2228,245 @@
       btnYes.addEventListener('click', () => {
         btnYes.style.transform = '';
         goToScreen(2);
-        // Align wheel scroll positions cleanly once Screen 2 becomes visible
-        requestAnimationFrame(() => {
-          dateWheel.refreshVisuals();
-          hourWheel.refreshVisuals();
-          minuteWheel.refreshVisuals();
-        });
       });
 
       /* ---------------------------------------------------------------
-         6. iOS Wheel Picker (scroll-snap + smooth 3D drum tilt)
+         6A. Cuisine / Place Preferences (Screen 2)
       --------------------------------------------------------------- */
-      const ITEM_HEIGHT = 44;
+      const cuisineCards = Array.from(document.querySelectorAll('#cuisineGrid .choice-card'));
+      const cuisineCustomWrap = document.getElementById('cuisineCustomWrap');
+      const cuisineCustomInput = document.getElementById('cuisineCustomInput');
+      const cuisineHint = document.getElementById('cuisineHint');
+      const btnToAllergies = document.getElementById('btnToAllergies');
+      const selectedCuisines = new Set();
+
+      cuisineCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const val = card.getAttribute('data-cuisine');
+          if (selectedCuisines.has(val)) {
+            selectedCuisines.delete(val);
+            card.classList.remove('is-selected');
+            card.setAttribute('aria-pressed', 'false');
+          } else {
+            selectedCuisines.add(val);
+            card.classList.add('is-selected');
+            card.setAttribute('aria-pressed', 'true');
+          }
+          cuisineHint.textContent = '';
+
+          const customOn = selectedCuisines.has('custom');
+          cuisineCustomWrap.classList.toggle('is-open', customOn);
+          if (customOn && val === 'custom') {
+            setTimeout(() => cuisineCustomInput.focus(), 180);
+          }
+        });
+      });
+
+      function getCuisineSummary() {
+        const list = [];
+        selectedCuisines.forEach((item) => {
+          if (item === 'custom') {
+            const customVal = cuisineCustomInput.value.trim();
+            if (customVal) list.push(customVal);
+          } else {
+            list.push(item);
+          }
+        });
+        return list.join(', ');
+      }
+
+      btnToAllergies.addEventListener('click', () => {
+        if (selectedCuisines.has('custom') && !cuisineCustomInput.value.trim()) {
+          cuisineHint.textContent = 'Напиши свой вариант или сними «Свой выбор»';
+          cuisineCustomInput.focus();
+          return;
+        }
+        if (selectedCuisines.size === 0) {
+          cuisineHint.textContent = 'Выбери хотя бы один вариант выше ♡';
+          return;
+        }
+        cuisineHint.textContent = '';
+        goToScreen(3);
+      });
+
+      /* ---------------------------------------------------------------
+         6B. Allergy Preferences (Screen 3)
+      --------------------------------------------------------------- */
+      const allergyBtns = Array.from(document.querySelectorAll('#allergyGroup .chip-btn'));
+      const allergyCustomWrap = document.getElementById('allergyCustomWrap');
+      const allergyCustomInput = document.getElementById('allergyCustomInput');
+      const btnToDate = document.getElementById('btnToDate');
+      const selectedAllergies = new Set(['none']);
+
+      function syncAllergyUI() {
+        allergyBtns.forEach((btn) => {
+          const val = btn.getAttribute('data-allergy');
+          const active = selectedAllergies.has(val);
+          btn.classList.toggle('is-selected', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        allergyCustomWrap.classList.toggle('is-open', selectedAllergies.has('custom'));
+      }
+
+      allergyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-allergy');
+          if (val === 'none') {
+            selectedAllergies.clear();
+            selectedAllergies.add('none');
+          } else {
+            selectedAllergies.delete('none');
+            if (selectedAllergies.has(val)) {
+              selectedAllergies.delete(val);
+            } else {
+              selectedAllergies.add(val);
+            }
+            if (selectedAllergies.size === 0) {
+              selectedAllergies.add('none');
+            }
+          }
+          syncAllergyUI();
+          if (val === 'custom' && selectedAllergies.has('custom')) {
+            setTimeout(() => allergyCustomInput.focus(), 180);
+          }
+        });
+      });
+
+      function getAllergySummary() {
+        if (selectedAllergies.has('none')) return 'Без аллергий';
+        const list = [];
+        selectedAllergies.forEach((item) => {
+          if (item === 'custom') {
+            const customVal = allergyCustomInput.value.trim();
+            if (customVal) list.push(customVal);
+          } else {
+            list.push(item);
+          }
+        });
+        return list.length ? list.join(', ') : 'Без аллергий';
+      }
+
+      btnToDate.addEventListener('click', () => {
+        goToScreen(4);
+      });
+
+      /* ---------------------------------------------------------------
+         6C. Modern Day Strip & Time Slots Picker (Screen 4)
+      --------------------------------------------------------------- */
       const DAY_NAMES_RU = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
       const MONTH_NAMES_RU = [
         'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
         'июл', 'авг', 'сен', 'окт', 'ноя', 'дек',
+      ];
+      const MINUTE_STEPS = [0, 15, 30, 45];
+      const QUICK_TIMES = [
+        '12:00', '14:00', '16:00',
+        '17:30', '18:00', '19:00',
+        '19:30', '20:00', '21:00',
       ];
 
       function buildDateOptions() {
         const list = [];
         const base = new Date();
         base.setHours(12, 0, 0, 0);
-
         for (let i = 0; i < 14; i++) {
           const d = new Date(base);
           d.setDate(base.getDate() + i);
-          const dayName = DAY_NAMES_RU[d.getDay()];
+          const dow = DAY_NAMES_RU[d.getDay()];
           const dayNum = d.getDate();
           const month = MONTH_NAMES_RU[d.getMonth()];
-          const label = `${dayName}, ${dayNum} ${month}`;
           list.push({
-            value: label,
-            label,
-            isoDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`,
+            dow,
+            dayNum,
+            month,
+            label: `${dow}, ${dayNum} ${month}`,
           });
         }
         return list;
       }
 
       const dateOptions = buildDateOptions();
-      const hourOptions = Array.from({ length: 24 }, (_, i) => {
-        const v = String(i).padStart(2, '0');
-        return { value: v, label: v };
-      });
-      const minuteOptions = ['00', '15', '30', '45'].map((v) => ({ value: v, label: v }));
+      let selectedDateIdx = 1; // tomorrow by default
+      let selectedHour = 19;
+      let selectedMinStepIdx = 0; // 00
 
+      const dayStripEl = document.getElementById('dayStrip');
+      const timeGridEl = document.getElementById('timeGrid');
+      const hourValEl = document.getElementById('hourVal');
+      const minValEl = document.getElementById('minVal');
       const previewEl = document.getElementById('pickerPreview');
 
-      function updatePreview() {
-        if (!dateWheel || !hourWheel || !minuteWheel) return;
-        const d = dateWheel.getValue();
-        const h = hourWheel.getValue();
-        const m = minuteWheel.getValue();
-        previewEl.textContent = `${d.label}  •  ${h.label}:${m.label}`;
+      function pad2(n) {
+        return String(n).padStart(2, '0');
       }
 
-      function createWheel(wheelId, trackId, options, initialIndex, onChange) {
-        const wheel = document.getElementById(wheelId);
-        const track = document.getElementById(trackId);
-        const items = [];
-        let selectedIndex = initialIndex;
-        let rafId = null;
-
-        const frag = document.createDocumentFragment();
-        options.forEach((opt, idx) => {
-          const el = document.createElement('div');
-          el.className = 'wheel-item';
-          el.setAttribute('role', 'option');
-          el.setAttribute('aria-selected', idx === initialIndex ? 'true' : 'false');
-          el.textContent = opt.label;
-          el.addEventListener('click', () => {
-            if (dragMoved) return;
-            scrollToIndex(idx, true);
-          });
-          frag.appendChild(el);
-          items.push(el);
+      const dayButtons = dateOptions.map((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'day-pill';
+        btn.setAttribute('role', 'option');
+        btn.innerHTML = `<span class="day-pill__dow">${opt.dow}</span><span class="day-pill__num">${opt.dayNum}</span><span class="day-pill__mon">${opt.month}</span>`;
+        btn.addEventListener('click', () => {
+          selectedDateIdx = idx;
+          syncDateTimeUI();
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         });
-        track.appendChild(frag);
+        dayStripEl.appendChild(btn);
+        return btn;
+      });
 
-        function applyVisuals() {
-          const pos = wheel.scrollTop / ITEM_HEIGHT;
-          const clampedIdx = Math.max(0, Math.min(options.length - 1, Math.round(pos)));
+      const timeButtons = QUICK_TIMES.map((slot) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'time-chip';
+        btn.textContent = slot;
+        btn.addEventListener('click', () => {
+          const [hStr, mStr] = slot.split(':');
+          selectedHour = Number(hStr);
+          selectedMinStepIdx = Math.max(0, MINUTE_STEPS.indexOf(Number(mStr)));
+          syncDateTimeUI();
+        });
+        timeGridEl.appendChild(btn);
+        return btn;
+      });
 
-          if (clampedIdx !== selectedIndex) {
-            selectedIndex = clampedIdx;
-            if (onChange) onChange(options[selectedIndex], selectedIndex);
-          }
+      function syncDateTimeUI() {
+        const hStr = pad2(selectedHour);
+        const mStr = pad2(MINUTE_STEPS[selectedMinStepIdx]);
+        const currentTime = `${hStr}:${mStr}`;
 
-          for (let i = 0; i < items.length; i++) {
-            const dist = i - pos;
-            const abs = Math.abs(dist);
-            const scale = Math.max(0.80, 1.05 - abs * 0.095);
-            const rotateX = Math.max(-52, Math.min(52, -dist * 21));
-            const opacity = Math.max(0.26, 1 - abs * 0.27);
-            const el = items[i];
-
-            el.style.transform = `perspective(260px) rotateX(${rotateX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-            el.style.opacity = opacity.toFixed(2);
-
-            const isSel = i === clampedIdx;
-            el.classList.toggle('is-selected', isSel);
-            el.setAttribute('aria-selected', isSel ? 'true' : 'false');
-          }
-        }
-
-        function scheduleVisuals() {
-          if (rafId !== null) return;
-          rafId = requestAnimationFrame(() => {
-            rafId = null;
-            applyVisuals();
-          });
-        }
-
-        function scrollToIndex(idx, smooth) {
-          const safe = Math.max(0, Math.min(options.length - 1, idx));
-          wheel.scrollTo({
-            top: safe * ITEM_HEIGHT,
-            behavior: smooth ? 'smooth' : 'auto',
-          });
-        }
-
-        wheel.addEventListener('scroll', scheduleVisuals, { passive: true });
-
-        // Desktop click-and-drag wheel scrolling for buttery trackpad/mouse feel
-        let dragging = false;
-        let dragMoved = false;
-        let pointerCaptured = false;
-        let startY = 0;
-        let startScrollTop = 0;
-
-        wheel.addEventListener('pointerdown', (e) => {
-          if (e.pointerType !== 'mouse') return;
-          dragging = true;
-          dragMoved = false;
-          pointerCaptured = false;
-          startY = e.clientY;
-          startScrollTop = wheel.scrollTop;
+        dayButtons.forEach((btn, idx) => {
+          const active = idx === selectedDateIdx;
+          btn.classList.toggle('is-selected', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        timeButtons.forEach((btn, idx) => {
+          btn.classList.toggle('is-selected', QUICK_TIMES[idx] === currentTime);
         });
 
-        wheel.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
-          const dy = e.clientY - startY;
-          if (!dragMoved && Math.abs(dy) > 4) {
-            dragMoved = true;
-            wheel.classList.add('is-dragging');
-            try {
-              wheel.setPointerCapture(e.pointerId);
-              pointerCaptured = true;
-            } catch (_) {}
-          }
-          if (dragMoved) {
-            wheel.scrollTop = startScrollTop - dy;
-            scheduleVisuals();
-          }
-        });
-
-        function endDrag(e) {
-          if (!dragging) return;
-          dragging = false;
-          wheel.classList.remove('is-dragging');
-          if (pointerCaptured) {
-            try { wheel.releasePointerCapture(e.pointerId); } catch (_) {}
-            pointerCaptured = false;
-          }
-          if (dragMoved) {
-            const snapIdx = Math.round(wheel.scrollTop / ITEM_HEIGHT);
-            scrollToIndex(snapIdx, true);
-            setTimeout(() => { dragMoved = false; }, 60);
-          }
-        }
-
-        wheel.addEventListener('pointerup', endDrag);
-        wheel.addEventListener('pointercancel', endDrag);
-
-        // Keyboard arrow navigation
-        wheel.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            scrollToIndex(selectedIndex + 1, true);
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            scrollToIndex(selectedIndex - 1, true);
-          }
-        });
-
-        // Initial position
-        wheel.scrollTop = initialIndex * ITEM_HEIGHT;
-        applyVisuals();
-
-        return {
-          getValue: () => options[selectedIndex],
-          getIndex: () => selectedIndex,
-          refreshVisuals: () => {
-            wheel.scrollTop = selectedIndex * ITEM_HEIGHT;
-            applyVisuals();
-          },
-        };
+        hourValEl.textContent = hStr;
+        minValEl.textContent = mStr;
+        previewEl.textContent = `${dateOptions[selectedDateIdx].label}  •  ${currentTime}`;
       }
 
-      // Defaults: tomorrow at 19:00
-      let dateWheel = null;
-      let hourWheel = null;
-      let minuteWheel = null;
+      document.getElementById('hourDec').addEventListener('click', () => {
+        selectedHour = (selectedHour + 23) % 24;
+        syncDateTimeUI();
+      });
+      document.getElementById('hourInc').addEventListener('click', () => {
+        selectedHour = (selectedHour + 1) % 24;
+        syncDateTimeUI();
+      });
+      document.getElementById('minDec').addEventListener('click', () => {
+        selectedMinStepIdx = (selectedMinStepIdx + MINUTE_STEPS.length - 1) % MINUTE_STEPS.length;
+        syncDateTimeUI();
+      });
+      document.getElementById('minInc').addEventListener('click', () => {
+        selectedMinStepIdx = (selectedMinStepIdx + 1) % MINUTE_STEPS.length;
+        syncDateTimeUI();
+      });
 
-      dateWheel = createWheel('wheelDate', 'trackDate', dateOptions, 1, updatePreview);
-      hourWheel = createWheel('wheelHour', 'trackHour', hourOptions, 19, updatePreview);
-      minuteWheel = createWheel('wheelMinute', 'trackMinute', minuteOptions, 0, updatePreview);
-      updatePreview();
+      syncDateTimeUI();
 
       /* ---------------------------------------------------------------
          7. Confetti Celebration (canvas-confetti CDN + graceful guard)
@@ -2104,18 +2613,14 @@
         }
       }
 
-      async function sendTelegramNotification(dateLabel, hourStr, minuteStr) {
+      async function sendTelegramNotification(payload) {
         try {
           const response = await fetchWithTimeout(API_CONFIRM_ENDPOINT, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-              date: dateLabel,
-              hour: hourStr,
-              minute: minuteStr,
-            }),
+            body: JSON.stringify(payload),
           }, 10000);
           const data = await response.json().catch(() => null);
           if (response.ok && data && data.ok) {
@@ -2133,17 +2638,19 @@
       /* ---------------------------------------------------------------
          9. Confirm Action -> Finale Celebration + Server Notification
       --------------------------------------------------------------- */
-      const finaleDateText = document.getElementById('finaleDateText');
+      const summaryDateEl = document.getElementById('summaryDate');
+      const summaryCuisineEl = document.getElementById('summaryCuisine');
+      const summaryAllergyEl = document.getElementById('summaryAllergy');
       const tgStatusEl = document.getElementById('tgStatus');
       const heartTap = document.getElementById('heartTap');
       let lastSelection = null;
 
-      async function dispatchAndRenderStatus(dateLabel, hourStr, minuteStr) {
+      async function dispatchAndRenderStatus(payload) {
         tgStatusEl.className = 'tg-status';
         tgStatusEl.textContent = 'Отправляю выбор…';
         tgStatusEl.onclick = null;
 
-        const res = await sendTelegramNotification(dateLabel, hourStr, minuteStr);
+        const res = await sendTelegramNotification(payload);
         if (res && res.ok) {
           tgStatusEl.className = 'tg-status is-sent';
           tgStatusEl.textContent = '✓ Отправлено в Telegram';
@@ -2157,37 +2664,41 @@
         }
         tgStatusEl.textContent = 'Не удалось отправить — нажми, чтобы повторить';
         tgStatusEl.onclick = () => {
-          if (lastSelection) {
-            dispatchAndRenderStatus(lastSelection.date, lastSelection.hour, lastSelection.minute);
-          }
+          if (lastSelection) dispatchAndRenderStatus(lastSelection);
         };
       }
 
       heartTap.addEventListener('click', () => {
-        if (currentScreen !== 3) return;
+        if (currentScreen !== 5) return;
         fireCelebrationConfetti();
       });
 
       btnConfirm.addEventListener('click', () => {
-        if (currentScreen !== 2) return;
-        const chosenDate = dateWheel.getValue();
-        const chosenHour = hourWheel.getValue();
-        const chosenMinute = minuteWheel.getValue();
+        if (currentScreen !== 4) return;
+        const chosenDate = dateOptions[selectedDateIdx].label;
+        const chosenHour = pad2(selectedHour);
+        const chosenMinute = pad2(MINUTE_STEPS[selectedMinStepIdx]);
+        const cuisineText = getCuisineSummary() || 'По настроению';
+        const allergyText = getAllergySummary();
 
         lastSelection = {
-          date: chosenDate.label,
-          hour: chosenHour.label,
-          minute: chosenMinute.label,
+          date: chosenDate,
+          hour: chosenHour,
+          minute: chosenMinute,
+          cuisine: cuisineText,
+          allergies: allergyText,
         };
 
-        finaleDateText.textContent = `${chosenDate.label} в ${chosenHour.label}:${chosenMinute.label}`;
+        summaryDateEl.innerHTML = `<strong>${chosenDate} в ${chosenHour}:${chosenMinute}</strong>`;
+        summaryCuisineEl.textContent = `Кухня: ${cuisineText}`;
+        summaryAllergyEl.textContent = `Аллергия: ${allergyText}`;
 
-        // Transition immediately to Screen 3 with calm pulsing heart & bright confetti
-        goToScreen(3);
+        // Transition smoothly to Finale with calm pulsing heart & bright confetti
+        goToScreen(5);
         fireCelebrationConfetti();
 
-        // Dispatch Telegram notification asynchronously (never blocks transition)
-        dispatchAndRenderStatus(chosenDate.label, chosenHour.label, chosenMinute.label);
+        // Dispatch notification asynchronously (never blocks transition)
+        dispatchAndRenderStatus(lastSelection);
       });
 
       /* ---------------------------------------------------------------
