@@ -40,9 +40,9 @@
       );
       --glass-bg-strong: linear-gradient(
         145deg,
-        rgba(255, 255, 255, 0.68) 0%,
-        rgba(255, 255, 255, 0.34) 55%,
-        rgba(255, 234, 241, 0.48) 100%
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.56) 55%,
+        rgba(255, 238, 245, 0.68) 100%
       );
       --glass-border: rgba(255, 255, 255, 0.78);
       --glass-border-soft: rgba(255, 255, 255, 0.48);
@@ -89,11 +89,23 @@
       -webkit-user-select: none;
     }
 
-    /* Romantic pastel gradient backdrop with gentle organic warmth */
-    .scene-bg {
+    /* Permanent isolated background stage — never reflows or resets on step changes */
+    .bg-stage {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100dvh;
       z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      contain: layout style paint;
+      transform: translateZ(0);
+    }
+
+    /* Romantic pastel gradient backdrop with gentle organic warmth */
+    .scene-bg {
+      position: absolute;
+      inset: 0;
       overflow: hidden;
       background:
         radial-gradient(circle at 18% 16%, rgba(255, 248, 240, 0.95) 0%, rgba(255, 248, 240, 0) 52%),
@@ -103,42 +115,41 @@
         linear-gradient(155deg, #fff5ee 0%, #ffe1ea 38%, #f8c9db 72%, #fde8db 100%);
     }
 
+    /* Soft radial-gradient glow orbs (zero filter: blur() cost on iOS WebKit) */
     .scene-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(54px);
-      opacity: 0.65;
+      opacity: 0.72;
       pointer-events: none;
-      will-change: transform;
     }
 
     .scene-orb--1 {
-      width: 68vw;
-      max-width: 460px;
+      width: 96vw;
+      max-width: 620px;
       aspect-ratio: 1;
-      top: -12%;
-      left: -14%;
-      background: rgba(255, 244, 232, 0.9);
+      top: -22%;
+      left: -24%;
+      background: radial-gradient(circle, rgba(255, 246, 236, 0.88) 0%, rgba(255, 244, 232, 0.36) 42%, rgba(255, 244, 232, 0) 72%);
       animation: orbDriftA 18s ease-in-out infinite alternate;
     }
 
     .scene-orb--2 {
-      width: 62vw;
-      max-width: 420px;
+      width: 90vw;
+      max-width: 580px;
       aspect-ratio: 1;
-      bottom: -10%;
-      right: -12%;
-      background: rgba(255, 168, 194, 0.6);
+      bottom: -20%;
+      right: -22%;
+      background: radial-gradient(circle, rgba(255, 168, 194, 0.56) 0%, rgba(255, 178, 204, 0.22) 44%, rgba(255, 168, 194, 0) 72%);
       animation: orbDriftB 21s ease-in-out infinite alternate;
     }
 
     .scene-orb--3 {
-      width: 50vw;
-      max-width: 340px;
+      width: 78vw;
+      max-width: 500px;
       aspect-ratio: 1;
-      top: 42%;
-      left: 55%;
-      background: rgba(255, 210, 190, 0.55);
+      top: 34%;
+      left: 40%;
+      background: radial-gradient(circle, rgba(255, 210, 190, 0.5) 0%, rgba(255, 218, 200, 0.18) 45%, rgba(255, 210, 190, 0) 72%);
       animation: orbDriftA 24s ease-in-out infinite alternate-reverse;
     }
 
@@ -164,7 +175,6 @@
         rgba(255, 210, 226, 0.22) 56%,
         rgba(255, 255, 255, 0) 74%
       );
-      will-change: transform, opacity;
       animation: auroraSweep 14s ease-in-out infinite alternate;
     }
 
@@ -181,9 +191,8 @@
 
     /* Floating translucent bokeh light pearls */
     .bokeh-layer {
-      position: fixed;
+      position: absolute;
       inset: 0;
-      z-index: 1;
       pointer-events: none;
       overflow: hidden;
     }
@@ -204,7 +213,6 @@
       border: 1px solid rgba(255, 255, 255, 0.42);
       box-shadow: 0 4px 16px rgba(224, 92, 134, 0.08);
       opacity: 0;
-      will-change: transform, opacity;
       animation: pearlRise var(--dur, 18s) linear var(--delay, 0s) infinite;
     }
 
@@ -231,9 +239,8 @@
 
     /* Pixel-art floating background layer */
     .pixel-sky {
-      position: fixed;
+      position: absolute;
       inset: 0;
-      z-index: 1;
       pointer-events: none;
       overflow: hidden;
     }
@@ -244,8 +251,7 @@
       image-rendering: crisp-edges;
       opacity: var(--op, 0.88);
       transform-origin: center;
-      filter: drop-shadow(0 4px 10px rgba(202, 72, 114, 0.14));
-      will-change: transform, opacity;
+      will-change: transform;
       animation: floatPixel var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
     }
 
@@ -354,13 +360,16 @@
     .heart-stage {
       position: fixed;
       inset: 0;
+      height: 100dvh;
       z-index: 2;
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
+      contain: layout style;
+      will-change: transform;
       transform: translate3d(0, -17vh, 0) scale(0.84);
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
 
     .heart-stage.is-compact {
@@ -377,18 +386,16 @@
 
     .heart-aura {
       position: absolute;
-      width: min(86vw, 410px);
+      width: min(96vw, 460px);
       aspect-ratio: 1;
       border-radius: 50%;
       background: radial-gradient(
         circle,
-        rgba(255, 68, 108, 0.34) 0%,
-        rgba(255, 118, 150, 0.16) 42%,
-        rgba(255, 160, 185, 0) 72%
+        rgba(255, 68, 108, 0.30) 0%,
+        rgba(255, 118, 150, 0.14) 38%,
+        rgba(255, 160, 185, 0) 70%
       );
-      filter: blur(22px);
       transform-origin: center;
-      will-change: transform, opacity;
       animation: auraIdle 4.2s ease-in-out infinite;
     }
 
@@ -401,9 +408,6 @@
       aspect-ratio: 15 / 13;
       will-change: transform;
       transform-origin: center 54%;
-      filter:
-        drop-shadow(0 24px 36px rgba(196, 26, 66, 0.24))
-        drop-shadow(0 6px 14px rgba(122, 14, 42, 0.16));
       animation: heartIdle 4.2s ease-in-out infinite;
       pointer-events: none;
     }
@@ -420,6 +424,7 @@
       display: block;
       shape-rendering: crispEdges;
       image-rendering: pixelated;
+      filter: drop-shadow(0 16px 24px rgba(186, 24, 62, 0.22));
     }
 
     /* Ambient heart breathing (Screens 1 & 2) */
@@ -481,6 +486,7 @@
         transform 0.24s ease,
         visibility 0s linear 0.16s;
       visibility: hidden;
+      contain: layout style;
     }
 
     .screen.is-past {
@@ -528,33 +534,34 @@
       position: fixed;
       top: calc(16px + var(--safe-top));
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
       z-index: 10;
       display: inline-flex;
       align-items: center;
       gap: 7px;
       padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.42);
-      backdrop-filter: blur(12px) saturate(150%);
-      -webkit-backdrop-filter: blur(12px) saturate(150%);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(8px) saturate(125%);
+      -webkit-backdrop-filter: blur(8px) saturate(125%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow: 0 4px 16px rgba(154, 48, 82, 0.08);
       pointer-events: none;
     }
 
     .step-dot {
-      width: 6px;
+      width: 8px;
       height: 6px;
       border-radius: 999px;
-      background: rgba(214, 34, 78, 0.25);
-      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+      background: rgba(214, 34, 78, 0.26);
+      transform: scaleX(0.75);
+      transform-origin: center;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease;
     }
 
     .step-dot.is-active {
-      width: 20px;
       background: #e02048;
-      box-shadow: 0 0 8px rgba(224, 32, 72, 0.38);
+      transform: scaleX(1.75);
     }
 
     /* Smooth gentle entrance on initial load */
@@ -580,13 +587,14 @@
       max-width: 392px;
       padding: 28px 24px 26px;
       border-radius: 32px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px) saturate(165%);
-      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(10px) saturate(125%);
+      -webkit-backdrop-filter: blur(10px) saturate(125%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
       overflow: hidden;
       text-align: center;
+      contain: layout style;
     }
 
     .glass-card::before {
@@ -627,23 +635,14 @@
 
     .glass-card--hero {
       padding: 28px 22px 26px;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(18px) saturate(170%);
-      -webkit-backdrop-filter: blur(18px) saturate(170%);
     }
 
     .glass-card--picker {
       padding: 26px 18px 22px;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(18px) saturate(170%);
-      -webkit-backdrop-filter: blur(18px) saturate(170%);
     }
 
     .glass-card--finale {
       padding: 24px 22px 22px;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(18px) saturate(170%);
-      -webkit-backdrop-filter: blur(18px) saturate(170%);
     }
 
     /* Typography — clean, modern & effortless to read */
@@ -724,8 +723,6 @@
       font-weight: 700;
       letter-spacing: -0.01em;
       cursor: pointer;
-      backdrop-filter: blur(16px) saturate(180%);
-      -webkit-backdrop-filter: blur(16px) saturate(180%);
       box-shadow: var(--glass-shadow-sm);
       overflow: hidden;
       transition:
@@ -754,22 +751,22 @@
       content: "";
       position: absolute;
       top: 0;
-      left: -60%;
+      left: 0;
       width: 48%;
       height: 100%;
       background: linear-gradient(
         90deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0.42) 50%,
         rgba(255, 255, 255, 0) 100%
       );
-      transform: skewX(-22deg);
+      transform: translate3d(-160%, 0, 0) skewX(-22deg);
       pointer-events: none;
-      transition: left 0.65s ease;
+      transition: transform 0.65s ease;
     }
 
     .glass-btn:hover::after {
-      left: 130%;
+      transform: translate3d(260%, 0, 0) skewX(-22deg);
     }
 
     .glass-btn:active {
@@ -797,8 +794,8 @@
     }
 
     @keyframes btnShine {
-      0%, 74% { left: -60%; }
-      100% { left: 130%; }
+      0%, 74% { transform: translate3d(-160%, 0, 0) skewX(-22deg); }
+      100% { transform: translate3d(260%, 0, 0) skewX(-22deg); }
     }
 
     .glass-btn--yes:hover {
@@ -824,7 +821,7 @@
     .glass-btn--no.is-escaped {
       position: fixed;
       margin: 0;
-      will-change: left, top, transform;
+      will-change: transform;
       transition:
         left 0.34s cubic-bezier(0.22, 1.32, 0.36, 1),
         top 0.34s cubic-bezier(0.22, 1.32, 0.36, 1),
@@ -1433,9 +1430,11 @@
       position: fixed;
       inset: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       pointer-events: none;
       z-index: 90;
+      contain: strict;
+      transform: translateZ(0);
     }
 
     /* Small compact phone tuning (e.g. iPhone SE 375x667) */
@@ -1505,19 +1504,17 @@
   </style>
 </head>
 <body>
-  <!-- Soft Romantic Gradient Background -->
-  <div class="scene-bg" aria-hidden="true">
-    <div class="scene-orb scene-orb--1"></div>
-    <div class="scene-orb scene-orb--2"></div>
-    <div class="scene-orb scene-orb--3"></div>
-    <div class="scene-aurora"></div>
+  <!-- Permanent Isolated Background Layer (never remounted or reflowed) -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="scene-bg">
+      <div class="scene-orb scene-orb--1"></div>
+      <div class="scene-orb scene-orb--2"></div>
+      <div class="scene-orb scene-orb--3"></div>
+      <div class="scene-aurora"></div>
+    </div>
+    <div class="bokeh-layer" id="bokehLayer"></div>
+    <div class="pixel-sky" id="pixelSky"></div>
   </div>
-
-  <!-- Translucent Floating Bokeh Pearls -->
-  <div class="bokeh-layer" id="bokehLayer" aria-hidden="true"></div>
-
-  <!-- Floating 8-bit Pixel-Art Decor (petals, flowers, hearts, sparkles) -->
-  <div class="pixel-sky" id="pixelSky" aria-hidden="true"></div>
 
   <!-- Minimal Step Indicator -->
   <div class="step-dots" id="stepDots" aria-hidden="true">
@@ -3049,9 +3046,9 @@
         summaryCuisineEl.textContent = `Кухня: ${cuisineText}`;
         summaryAllergyEl.textContent = `Аллергия: ${allergyText}`;
 
-        // Transition smoothly to Finale with calm pulsing heart & bright confetti
+        // Transition smoothly to Finale, launch confetti on next frame so transition stays silky
         goToScreen(6);
-        fireCelebrationConfetti();
+        requestAnimationFrame(() => setTimeout(fireCelebrationConfetti, 90));
 
         // Dispatch notification asynchronously (never blocks transition)
         dispatchAndRenderStatus(lastSelection);
