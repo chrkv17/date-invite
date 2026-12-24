@@ -475,20 +475,20 @@
         calc(18px + var(--safe-left));
       opacity: 0;
       pointer-events: none;
-      transform: translate3d(42px, 6px, 0) scale(0.97);
+      transform: translate3d(26px, 0, 0) scale(0.985);
       transition:
-        opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0s linear 0.44s;
+        opacity 0.16s ease,
+        transform 0.24s ease,
+        visibility 0s linear 0.16s;
       visibility: hidden;
     }
 
     .screen.is-past {
-      transform: translate3d(-42px, 0, 0) scale(0.96);
+      transform: translate3d(-26px, 0, 0) scale(0.985);
     }
 
     .screen.is-future {
-      transform: translate3d(42px, 0, 0) scale(0.97);
+      transform: translate3d(26px, 0, 0) scale(0.985);
     }
 
     .screen.is-active {
@@ -496,8 +496,8 @@
       pointer-events: auto;
       transform: translate3d(0, 0, 0) scale(1);
       transition:
-        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
-        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.03s,
+        opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
         visibility 0s linear 0s;
       visibility: visible;
     }
@@ -607,25 +607,17 @@
     .glass-card::after {
       content: "";
       position: absolute;
-      top: -40%;
-      left: -80%;
-      width: 46%;
-      height: 180%;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
       background: linear-gradient(
         90deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.32) 50%,
+        rgba(255, 255, 255, 0.92) 50%,
         rgba(255, 255, 255, 0) 100%
       );
-      transform: rotate(22deg);
       pointer-events: none;
-      animation: cardSheen 8.5s ease-in-out 1.4s infinite;
-    }
-
-    @keyframes cardSheen {
-      0%, 72% { left: -80%; opacity: 0; }
-      78% { opacity: 1; }
-      100% { left: 140%; opacity: 0; }
     }
 
     .glass-card > * {
@@ -635,12 +627,7 @@
 
     .glass-card--hero {
       padding: 28px 22px 26px;
-      background: linear-gradient(
-        150deg,
-        rgba(255, 255, 255, 0.62) 0%,
-        rgba(255, 255, 255, 0.30) 52%,
-        rgba(255, 234, 242, 0.46) 100%
-      );
+      background: var(--glass-bg-strong);
       backdrop-filter: blur(18px) saturate(170%);
       -webkit-backdrop-filter: blur(18px) saturate(170%);
     }
@@ -648,18 +635,13 @@
     .glass-card--picker {
       padding: 26px 18px 22px;
       background: var(--glass-bg-strong);
-      backdrop-filter: blur(20px) saturate(175%);
-      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
     }
 
     .glass-card--finale {
       padding: 24px 22px 22px;
-      background: linear-gradient(
-        150deg,
-        rgba(255, 255, 255, 0.56) 0%,
-        rgba(255, 255, 255, 0.24) 52%,
-        rgba(255, 232, 240, 0.40) 100%
-      );
+      background: var(--glass-bg-strong);
       backdrop-filter: blur(18px) saturate(170%);
       -webkit-backdrop-filter: blur(18px) saturate(170%);
     }
@@ -1235,7 +1217,7 @@
     /* Authentic iOS Alarm Time Wheel Picker (Screen 5) */
     .ios-time-wrap {
       position: relative;
-      margin: 18px auto 6px;
+      margin: 12px auto 10px;
       width: 100%;
       max-width: 280px;
       height: calc(var(--wheel-item-h) * 5);
@@ -1321,8 +1303,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 500;
+      font-size: 1.56rem;
+      font-weight: 400;
       letter-spacing: 0.01em;
       color: rgba(62, 23, 38, 0.62);
       font-variant-numeric: tabular-nums;
@@ -1334,7 +1316,7 @@
 
     .ios-wheel-item.is-selected {
       color: #b4163e;
-      font-weight: 700;
+      font-weight: 500;
     }
 
         .picker-preview {
@@ -1759,6 +1741,8 @@
         </div>
         <h2 class="card-title">Во сколько встретимся?</h2>
 
+        <div class="picker-preview" id="timePreview" aria-live="polite"></div>
+
         <div class="ios-time-wrap" role="group" aria-label="Выбор времени">
           <div class="ios-time-pill" aria-hidden="true"></div>
 
@@ -1770,8 +1754,6 @@
             <div class="ios-wheel-track" id="trackMinute"></div>
           </div>
         </div>
-
-        <div class="picker-preview" id="timePreview" aria-live="polite"></div>
 
         <button type="button" class="glass-btn glass-btn--yes glass-btn--full" id="btnConfirm">
           Подтвердить
