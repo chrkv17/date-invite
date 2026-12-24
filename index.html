@@ -89,17 +89,17 @@
       -webkit-user-select: none;
     }
 
-    /* Permanent isolated background stage — never reflows or resets on step changes */
+    /* Permanent root background stage — fixed to 100lvh, no transform/contain/filter on parent */
     .bg-stage {
       position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100lvh;
+      pointer-events: none;
       z-index: 0;
       overflow: hidden;
-      pointer-events: none;
-      contain: layout style paint;
-      transform: translateZ(0);
     }
 
     /* Romantic pastel gradient backdrop with gentle organic warmth */
@@ -225,14 +225,14 @@
         opacity: var(--op, 0.55);
       }
       50% {
-        transform: translate3d(var(--sway, 22px), -54vh, 0) scale(1);
+        transform: translate3d(var(--sway, 22px), -54lvh, 0) scale(1);
         opacity: var(--op, 0.55);
       }
       85% {
         opacity: calc(var(--op, 0.55) * 0.75);
       }
       100% {
-        transform: translate3d(calc(var(--sway, 22px) * -0.7), -118vh, 0) scale(1.1);
+        transform: translate3d(calc(var(--sway, 22px) * -0.7), -118lvh, 0) scale(1.1);
         opacity: 0;
       }
     }
@@ -251,8 +251,12 @@
       image-rendering: crisp-edges;
       opacity: var(--op, 0.88);
       transform-origin: center;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      animation-fill-mode: both;
       will-change: transform;
-      animation: floatPixel var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+      animation: floatPixel var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate both;
     }
 
     @keyframes floatPixel {
@@ -269,24 +273,24 @@
 
     /* Distinct twinkle animation for pixel sparkles */
     .pixel-sprite--sparkle {
-      animation: twinklePixel var(--dur, 4.2s) ease-in-out var(--delay, 0s) infinite;
+      animation: twinklePixel var(--dur, 4.2s) ease-in-out var(--delay, 0s) infinite both;
     }
 
     @keyframes twinklePixel {
       0%, 100% {
         opacity: calc(var(--op, 0.85) * 0.35);
-        transform: scale(0.76) rotate(0deg);
+        transform: translate3d(0, 0, 0) scale(0.76) rotate(0deg);
       }
       50% {
         opacity: var(--op, 0.96);
-        transform: scale(1.16) rotate(8deg);
+        transform: translate3d(0, 0, 0) scale(1.16) rotate(8deg);
       }
     }
 
     /* Gentle breeze sway for pixel flowers */
     .pixel-sprite--flower {
       transform-origin: 50% 85%;
-      animation: flowerSway var(--dur, 7.6s) ease-in-out var(--delay, 0s) infinite alternate;
+      animation: flowerSway var(--dur, 7.6s) ease-in-out var(--delay, 0s) infinite alternate both;
     }
 
     @keyframes flowerSway {
@@ -305,7 +309,7 @@
     .pixel-sprite--petal {
       top: -40px;
       opacity: 0;
-      animation: petalFall var(--dur, 13s) linear var(--delay, 0s) infinite;
+      animation: petalFall var(--dur, 13s) linear var(--delay, 0s) infinite both;
     }
 
     @keyframes petalFall {
@@ -317,14 +321,14 @@
         opacity: var(--op, 0.8);
       }
       35% {
-        transform: translate3d(var(--drift, 36px), 36vh, 0) rotate(95deg);
+        transform: translate3d(var(--drift, 36px), 36lvh, 0) rotate(95deg);
       }
       70% {
-        transform: translate3d(calc(var(--drift, 36px) * -0.4), 74vh, 0) rotate(210deg);
+        transform: translate3d(calc(var(--drift, 36px) * -0.4), 74lvh, 0) rotate(210deg);
         opacity: var(--op, 0.72);
       }
       100% {
-        transform: translate3d(calc(var(--drift, 36px) * 0.8), 112vh, 0) rotate(320deg);
+        transform: translate3d(calc(var(--drift, 36px) * 0.8), 112lvh, 0) rotate(320deg);
         opacity: 0;
       }
     }
@@ -333,7 +337,7 @@
     .pixel-sprite--riser {
       bottom: -36px;
       opacity: 0;
-      animation: heartFloatUp var(--dur, 15s) ease-in-out var(--delay, 0s) infinite;
+      animation: heartFloatUp var(--dur, 15s) ease-in-out var(--delay, 0s) infinite both;
     }
 
     @keyframes heartFloatUp {
@@ -345,35 +349,39 @@
         opacity: var(--op, 0.65);
       }
       45% {
-        transform: translate3d(var(--drift, 18px), -44vh, 0) scale(1.04) rotate(8deg);
+        transform: translate3d(var(--drift, 18px), -44lvh, 0) scale(1.04) rotate(8deg);
       }
       82% {
         opacity: calc(var(--op, 0.65) * 0.7);
       }
       100% {
-        transform: translate3d(calc(var(--drift, 18px) * -0.6), -110vh, 0) scale(0.9) rotate(-8deg);
+        transform: translate3d(calc(var(--drift, 18px) * -0.6), -110lvh, 0) scale(0.9) rotate(-8deg);
         opacity: 0;
       }
     }
 
-    /* Central large pixel red heart */
+    /* Central large pixel red heart (fixed to 100lvh, independent from bg-stage) */
     .heart-stage {
       position: fixed;
-      inset: 0;
-      height: 100dvh;
-      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100lvh;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      contain: layout style;
       will-change: transform;
-      transform: translate3d(0, -17vh, 0) scale(0.84);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translate3d(0, -17lvh, 0) scale(0.84);
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
 
     .heart-stage.is-compact {
-      transform: translate3d(0, calc(-50dvh + 94px + var(--safe-top)), 0) scale(0.30);
+      transform: translate3d(0, calc(-50lvh + 94px + var(--safe-top)), 0) scale(0.30);
     }
 
     .heart-stage.is-compact .heart-aura {
@@ -381,7 +389,7 @@
     }
 
     .heart-stage.is-finale {
-      transform: translate3d(0, -19vh, 0) scale(0.90);
+      transform: translate3d(0, -19lvh, 0) scale(0.90);
     }
 
     .heart-aura {
@@ -456,11 +464,13 @@
       72% { transform: scale(1); opacity: 0.78; }
     }
 
-    /* App Shell & Screens */
+    /* App Shell & Screens — isolated stacking context above bg-stage */
     .app {
       position: relative;
-      z-index: 3;
+      z-index: 2;
+      isolation: isolate;
       width: 100%;
+      height: 100vh;
       height: 100dvh;
       overflow: hidden;
       pointer-events: none;
@@ -541,9 +551,7 @@
       gap: 7px;
       padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.62);
-      backdrop-filter: blur(8px) saturate(125%);
-      -webkit-backdrop-filter: blur(8px) saturate(125%);
+      background: rgba(255, 255, 255, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow: 0 4px 16px rgba(154, 48, 82, 0.08);
       pointer-events: none;
@@ -587,14 +595,20 @@
       max-width: 392px;
       padding: 28px 24px 26px;
       border-radius: 32px;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(10px) saturate(125%);
-      -webkit-backdrop-filter: blur(10px) saturate(125%);
-      border: 1px solid var(--glass-border);
+      /* Pure translucent glass fill — avoids iOS Safari backdrop-filter + opacity<1 compositing bug */
+      background: linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.90) 0%,
+        rgba(255, 246, 250, 0.84) 55%,
+        rgba(255, 238, 245, 0.88) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.94);
       box-shadow: var(--glass-shadow);
       overflow: hidden;
       text-align: center;
-      contain: layout style;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
     .glass-card::before {
@@ -1447,7 +1461,7 @@
         transform: translate3d(0, -20vh, 0) scale(0.72);
       }
       .heart-stage.is-compact {
-        transform: translate3d(0, calc(-50dvh + 84px + var(--safe-top)), 0) scale(0.26);
+        transform: translate3d(0, calc(-50lvh + 84px + var(--safe-top)), 0) scale(0.26);
       }
       .heart-stage.is-finale {
         transform: translate3d(0, -24vh, 0) scale(0.72);
@@ -1955,37 +1969,37 @@
 
         const placements = [
           // Swaying flowers framing corners
-          { type: 'flowerSakura', left: '6%',  top: '8%',  size: 28, op: 0.90, dur: 7.4, delay: -1.1, mode: 'flower', dx: 4,  rotA: -8, rotB: 7 },
-          { type: 'flowerDaisy',  left: '86%', top: '24%', size: 26, op: 0.88, dur: 8.4, delay: -3.2, mode: 'flower', dx: -4, rotA: 7,  rotB: -6 },
-          { type: 'flowerDaisy',  left: '7%',  top: '77%', size: 27, op: 0.90, dur: 8.0, delay: -2.0, mode: 'flower', dx: 5,  rotA: -7, rotB: 8 },
-          { type: 'flowerSakura', left: '83%', top: '79%', size: 28, op: 0.88, dur: 7.9, delay: -1.6, mode: 'flower', dx: -5, rotA: 8,  rotB: -7 },
+          { type: 'flowerSakura', left: '6vw',  top: '8lvh',  size: 28, op: 0.90, dur: 7.4, delay: -1.1, mode: 'flower', dx: 4,  rotA: -8, rotB: 7 },
+          { type: 'flowerDaisy',  left: '86vw', top: '24lvh', size: 26, op: 0.88, dur: 8.4, delay: -3.2, mode: 'flower', dx: -4, rotA: 7,  rotB: -6 },
+          { type: 'flowerDaisy',  left: '7vw',  top: '77lvh', size: 27, op: 0.90, dur: 8.0, delay: -2.0, mode: 'flower', dx: 5,  rotA: -7, rotB: 8 },
+          { type: 'flowerSakura', left: '83vw', top: '79lvh', size: 28, op: 0.88, dur: 7.9, delay: -1.6, mode: 'flower', dx: -5, rotA: 8,  rotB: -7 },
 
           // Twinkling sparkles
-          { type: 'sparkleGold',  left: '23%', top: '12%', size: 21, op: 0.88, dur: 3.9, delay: -0.6, mode: 'sparkle' },
-          { type: 'sparkleSmall', left: '66%', top: '15%', size: 15, op: 0.84, dur: 3.2, delay: -1.9, mode: 'sparkle' },
-          { type: 'sparkleSmall', left: '43%', top: '9%',  size: 14, op: 0.82, dur: 4.1, delay: -2.7, mode: 'sparkle' },
-          { type: 'sparkleGold',  left: '6%',  top: '48%', size: 19, op: 0.84, dur: 4.4, delay: -1.4, mode: 'sparkle' },
-          { type: 'sparkleSmall', left: '38%', top: '92%', size: 15, op: 0.80, dur: 3.5, delay: -0.5, mode: 'sparkle' },
-          { type: 'sparkleGold',  left: '69%', top: '89%', size: 20, op: 0.86, dur: 4.6, delay: -2.9, mode: 'sparkle' },
-          { type: 'sparkleSmall', left: '88%', top: '62%', size: 14, op: 0.78, dur: 3.1, delay: -2.2, mode: 'sparkle' },
+          { type: 'sparkleGold',  left: '23vw', top: '12lvh', size: 21, op: 0.88, dur: 3.9, delay: -0.6, mode: 'sparkle' },
+          { type: 'sparkleSmall', left: '66vw', top: '15lvh', size: 15, op: 0.84, dur: 3.2, delay: -1.9, mode: 'sparkle' },
+          { type: 'sparkleSmall', left: '43vw', top: '9lvh',  size: 14, op: 0.82, dur: 4.1, delay: -2.7, mode: 'sparkle' },
+          { type: 'sparkleGold',  left: '6vw',  top: '48lvh', size: 19, op: 0.84, dur: 4.4, delay: -1.4, mode: 'sparkle' },
+          { type: 'sparkleSmall', left: '38vw', top: '92lvh', size: 15, op: 0.80, dur: 3.5, delay: -0.5, mode: 'sparkle' },
+          { type: 'sparkleGold',  left: '69vw', top: '89lvh', size: 20, op: 0.86, dur: 4.6, delay: -2.9, mode: 'sparkle' },
+          { type: 'sparkleSmall', left: '88vw', top: '62lvh', size: 14, op: 0.78, dur: 3.1, delay: -2.2, mode: 'sparkle' },
 
           // Soft bobbing corner hearts
-          { type: 'heartPink',    left: '80%', top: '10%', size: 22, op: 0.86, dur: 6.8, delay: -2.4, mode: 'float', dx: -5, dy: -11, rotA: 5,  rotB: -6 },
-          { type: 'heartCream',   left: '11%', top: '28%', size: 18, op: 0.78, dur: 6.4, delay: -0.9, mode: 'float', dx: 6,  dy: -9,  rotA: -8, rotB: 5 },
-          { type: 'heartPink',    left: '90%', top: '45%', size: 18, op: 0.78, dur: 7.4, delay: -4.1, mode: 'float', dx: -5, dy: -10, rotA: -5, rotB: 7 },
-          { type: 'heartPink',    left: '21%', top: '87%', size: 20, op: 0.84, dur: 6.9, delay: -3.5, mode: 'float', dx: 4,  dy: -12, rotA: 4,  rotB: -6 },
+          { type: 'heartPink',    left: '80vw', top: '10lvh', size: 22, op: 0.86, dur: 6.8, delay: -2.4, mode: 'float', dx: -5, dy: -11, rotA: 5,  rotB: -6 },
+          { type: 'heartCream',   left: '11vw', top: '28lvh', size: 18, op: 0.78, dur: 6.4, delay: -0.9, mode: 'float', dx: 6,  dy: -9,  rotA: -8, rotB: 5 },
+          { type: 'heartPink',    left: '90vw', top: '45lvh', size: 18, op: 0.78, dur: 7.4, delay: -4.1, mode: 'float', dx: -5, dy: -10, rotA: -5, rotB: 7 },
+          { type: 'heartPink',    left: '21vw', top: '87lvh', size: 20, op: 0.84, dur: 6.9, delay: -3.5, mode: 'float', dx: 4,  dy: -12, rotA: 4,  rotB: -6 },
 
           // Drifting sakura petals falling diagonally
-          { type: 'petalPink',    left: '14%', size: 14, op: 0.76, dur: 13.5, delay: -1.5,  mode: 'petal', drift: 38 },
-          { type: 'petalCream',   left: '34%', size: 12, op: 0.72, dur: 16.0, delay: -8.2,  mode: 'petal', drift: -32 },
-          { type: 'petalPink',    left: '58%', size: 13, op: 0.74, dur: 14.5, delay: -4.8,  mode: 'petal', drift: 42 },
-          { type: 'petalCream',   left: '74%', size: 12, op: 0.70, dur: 17.5, delay: -11.6, mode: 'petal', drift: -36 },
-          { type: 'petalPink',    left: '89%', size: 14, op: 0.68, dur: 15.2, delay: -6.4,  mode: 'petal', drift: -40 },
+          { type: 'petalPink',    left: '14vw', size: 14, op: 0.76, dur: 13.5, delay: -1.5,  mode: 'petal', drift: 38 },
+          { type: 'petalCream',   left: '34vw', size: 12, op: 0.72, dur: 16.0, delay: -8.2,  mode: 'petal', drift: -32 },
+          { type: 'petalPink',    left: '58vw', size: 13, op: 0.74, dur: 14.5, delay: -4.8,  mode: 'petal', drift: 42 },
+          { type: 'petalCream',   left: '74vw', size: 12, op: 0.70, dur: 17.5, delay: -11.6, mode: 'petal', drift: -36 },
+          { type: 'petalPink',    left: '89vw', size: 14, op: 0.68, dur: 15.2, delay: -6.4,  mode: 'petal', drift: -40 },
 
           // Tiny delicate hearts floating gently upward from the bottom
-          { type: 'heartCream',   left: '15%', size: 13, op: 0.56, dur: 16.5, delay: -3.0,  mode: 'riser', drift: 18 },
-          { type: 'heartPink',    left: '48%', size: 11, op: 0.48, dur: 19.0, delay: -10.5, mode: 'riser', drift: -16 },
-          { type: 'heartCream',   left: '77%', size: 13, op: 0.52, dur: 17.8, delay: -6.8,  mode: 'riser', drift: -20 },
+          { type: 'heartCream',   left: '15vw', size: 13, op: 0.56, dur: 16.5, delay: -3.0,  mode: 'riser', drift: 18 },
+          { type: 'heartPink',    left: '48vw', size: 11, op: 0.48, dur: 19.0, delay: -10.5, mode: 'riser', drift: -16 },
+          { type: 'heartCream',   left: '77vw', size: 13, op: 0.52, dur: 17.8, delay: -6.8,  mode: 'riser', drift: -20 },
         ];
 
         const ns = 'http://www.w3.org/2000/svg';
@@ -2045,13 +2059,13 @@
         if (!layer) return;
 
         const pearls = [
-          { x: '8%',  size: 46, op: 0.42, dur: 22, delay: -3,  sway: 24 },
-          { x: '22%', size: 22, op: 0.55, dur: 16, delay: -11, sway: -18 },
-          { x: '36%', size: 34, op: 0.36, dur: 24, delay: -6,  sway: 22 },
-          { x: '52%', size: 18, op: 0.52, dur: 15, delay: -13, sway: -14 },
-          { x: '66%', size: 52, op: 0.34, dur: 26, delay: -9,  sway: -26 },
-          { x: '81%', size: 28, op: 0.48, dur: 19, delay: -4,  sway: 20 },
-          { x: '91%', size: 20, op: 0.50, dur: 17, delay: -14, sway: -16 },
+          { x: '8vw',  size: 46, op: 0.42, dur: 22, delay: -3,  sway: 24 },
+          { x: '22vw', size: 22, op: 0.55, dur: 16, delay: -11, sway: -18 },
+          { x: '36vw', size: 34, op: 0.36, dur: 24, delay: -6,  sway: 22 },
+          { x: '52vw', size: 18, op: 0.52, dur: 15, delay: -13, sway: -14 },
+          { x: '66vw', size: 52, op: 0.34, dur: 26, delay: -9,  sway: -26 },
+          { x: '81vw', size: 28, op: 0.48, dur: 19, delay: -4,  sway: 20 },
+          { x: '91vw', size: 20, op: 0.50, dur: 17, delay: -14, sway: -16 },
         ];
 
         const frag = document.createDocumentFragment();
