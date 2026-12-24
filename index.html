@@ -810,10 +810,14 @@
       color: var(--ink-primary);
       background: linear-gradient(
         145deg,
-        rgba(255, 255, 255, 0.62) 0%,
-        rgba(255, 238, 244, 0.42) 100%
+        rgba(255, 255, 255, 0.97) 0%,
+        rgba(255, 241, 246, 0.94) 100%
       );
-      border-color: rgba(255, 255, 255, 0.84);
+      border-color: rgba(236, 200, 214, 0.9);
+      box-shadow:
+        0 10px 26px rgba(154, 48, 82, 0.16),
+        0 2px 6px rgba(154, 48, 82, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 1);
       z-index: 40;
       user-select: none;
     }
@@ -2583,7 +2587,7 @@
         const dLabel = formatShortDate(selectedDate);
         datePreviewEl.textContent = dLabel;
         if (hourWheel && minuteWheel) {
-          timePreviewEl.textContent = `${dLabel}  •  ${hourWheel.getValue()}:${minuteWheel.getValue()}`;
+          timePreviewEl.textContent = `Мы увидимся ${dLabel} в ${hourWheel.getValue()}:${minuteWheel.getValue()}`;
         }
       }
 
@@ -3042,7 +3046,7 @@
           allergies: allergyText,
         };
 
-        summaryDateEl.innerHTML = `<strong>${chosenDate} в ${chosenHour}:${chosenMinute}</strong>`;
+        summaryDateEl.innerHTML = `Мы увидимся <strong>${chosenDate} в ${chosenHour}:${chosenMinute}</strong>`;
         summaryCuisineEl.textContent = `Кухня: ${cuisineText}`;
         summaryAllergyEl.textContent = `Аллергия: ${allergyText}`;
 
