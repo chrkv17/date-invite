@@ -1337,20 +1337,6 @@
       font-weight: 700;
     }
 
-    .ios-wheel-item.is-disabled {
-      color: rgba(62, 23, 38, 0.22);
-      text-decoration: line-through;
-      text-decoration-color: rgba(62, 23, 38, 0.18);
-    }
-
-    .time-tz-note {
-      margin-top: 8px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      letter-spacing: 0.02em;
-    }
-
         .picker-preview {
       margin-top: 12px;
       display: inline-flex;
@@ -1786,7 +1772,6 @@
         </div>
 
         <div class="picker-preview" id="timePreview" aria-live="polite"></div>
-        <p class="time-tz-note" id="timeTzNote">Время по Киеву (Europe/Kyiv)</p>
 
         <button type="button" class="glass-btn glass-btn--yes glass-btn--full" id="btnConfirm">
           Подтвердить
@@ -2459,7 +2444,7 @@
       });
 
       /* ---------------------------------------------------------------
-         6C. Kyiv Time Helper (Europe/Kyiv) & Calendar (Screen 4)
+         6C. Clean Monthly Calendar (Screen 4)
       --------------------------------------------------------------- */
       const DAY_NAMES_RU = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
       const MONTH_SHORT_RU = [
@@ -2472,76 +2457,52 @@
       ];
       const MINUTE_VALUES = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
-      function getKyivNow() {
+      // Read Kyiv time once at page load to compute the initial default time (rounded up to 5 min)
+      function getInitialKyivDefault() {
+        let h = 19;
+        let m = 0;
         try {
           const fmt = new Intl.DateTimeFormat('en-GB', {
             timeZone: 'Europe/Kyiv',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
             hour: '2-digit',
             minute: '2-digit',
             hour12: false,
           });
           const parts = {};
-          fmt.formatToParts(new Date()).forEach((p) => {
-            if (p.type !== 'literal') parts[p.type] = Number(p.value);
+          fmt.formatToParts(new Date()).forEach((pt) => {
+            if (pt.type !== 'literal') parts[pt.type] = Number(pt.value);
           });
-          const hour = parts.hour === 24 ? 0 : parts.hour;
-          return {
-            year: parts.year,
-            month: parts.month - 1, // 0-indexed
-            day: parts.day,
-            hour,
-            minute: parts.minute,
-          };
+          h = parts.hour === 24 ? 0 : parts.hour;
+          m = parts.minute;
         } catch (_) {
           const n = new Date();
-          return {
-            year: n.getFullYear(),
-            month: n.getMonth(),
-            day: n.getDate(),
-            hour: n.getHours(),
-            minute: n.getMinutes(),
-          };
+          h = n.getHours();
+          m = n.getMinutes();
         }
-      }
-
-      // Compute earliest valid 5-minute slot in Kyiv (strictly after current time)
-      function getEarliestKyivSlot(nowObj) {
-        const k = nowObj || getKyivNow();
-        const totalMin = k.hour * 60 + k.minute;
-        // Round UP to next strict 5-minute mark
-        const nextSlotMin = (Math.floor(totalMin / 5) + 1) * 5;
-        if (nextSlotMin >= 24 * 60) {
-          // No 5-min slots left today in Kyiv -> roll to tomorrow 00:00
-          const tom = new Date(k.year, k.month, k.day + 1);
-          return {
-            todayDate: new Date(k.year, k.month, k.day),
-            earliestDate: new Date(tom.getFullYear(), tom.getMonth(), tom.getDate()),
-            minHourIdx: 0,
-            minMinIdx: 0,
-            todayDisabled: true,
-          };
-        }
-        const h = Math.floor(nextSlotMin / 60);
-        const m = nextSlotMin % 60;
+        const total = h * 60 + m;
+        // 19:51 -> 19:55, 20:47 -> 20:50, 20:50 -> 20:55
+        const next5 = (Math.floor(total / 5) + 1) * 5;
+        const wrapped = next5 % (24 * 60);
         return {
-          todayDate: new Date(k.year, k.month, k.day),
-          earliestDate: new Date(k.year, k.month, k.day),
-          minHourIdx: h,
-          minMinIdx: Math.floor(m / 5),
-          todayDisabled: false,
+          hourIdx: Math.floor(wrapped / 60),
+          minIdx: Math.floor((wrapped % 60) / 5),
         };
       }
 
-      // Capture Kyiv time right at page load so it's already set while user browses early screens
-      let kyivSlot = getEarliestKyivSlot(getKyivNow());
-      let selectedDate = new Date(kyivSlot.earliestDate);
+      const initialTime = getInitialKyivDefault();
+
+      // Restored calendar: today is circled, past days are gray/disabled, tomorrow is selected by default
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const defaultDate = new Date(today);
+      defaultDate.setDate(today.getDate() + 1);
+
+      let selectedDate = new Date(defaultDate);
       let viewYear = selectedDate.getFullYear();
       let viewMonth = selectedDate.getMonth();
 
-      const minMonthKey = kyivSlot.todayDate.getFullYear() * 12 + kyivSlot.todayDate.getMonth();
+      const minMonthKey = today.getFullYear() * 12 + today.getMonth();
       const maxMonthKey = minMonthKey + 3;
 
       const calMonthTitleEl = document.getElementById('calMonthTitle');
@@ -2559,10 +2520,6 @@
         return a.getFullYear() === b.getFullYear() &&
                a.getMonth() === b.getMonth() &&
                a.getDate() === b.getDate();
-      }
-
-      function isSelectedKyivToday() {
-        return !kyivSlot.todayDisabled && sameDay(selectedDate, kyivSlot.todayDate);
       }
 
       function renderCalendar() {
@@ -2585,17 +2542,18 @@
 
         for (let day = 1; day <= daysInMonth; day++) {
           const d = new Date(viewYear, viewMonth, day);
+          d.setHours(0, 0, 0, 0);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'cal-day';
           btn.textContent = String(day);
 
-          const isPast = d < kyivSlot.earliestDate;
+          const isPast = d < today;
           if (isPast) {
             btn.classList.add('is-disabled');
             btn.disabled = true;
           }
-          if (sameDay(d, kyivSlot.todayDate)) btn.classList.add('is-today');
+          if (sameDay(d, today)) btn.classList.add('is-today');
           if (sameDay(d, selectedDate)) {
             btn.classList.add('is-selected');
             btn.setAttribute('aria-pressed', 'true');
@@ -2607,7 +2565,6 @@
             btn.addEventListener('click', () => {
               selectedDate = d;
               renderCalendar();
-              enforceTimeConstraints(true);
               syncPreviews();
             });
           }
@@ -2634,7 +2591,7 @@
       });
 
       /* ---------------------------------------------------------------
-         6D. UIKit-Style Momentum Wheel Picker (Hours 00-23, Minutes 5m)
+         6D. Smooth Infinite Circular Time Wheel (no bounce, gentle speed)
       --------------------------------------------------------------- */
       const ITEM_HEIGHT = 44;
       const hourOptions = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
@@ -2651,26 +2608,19 @@
         }
       }
 
-      function enforceTimeConstraints(animate) {
-        if (!hourWheel || !minuteWheel) return;
-        const onToday = isSelectedKyivToday();
-        const minH = onToday ? kyivSlot.minHourIdx : 0;
-        hourWheel.setMinIndex(minH, animate);
-
-        const curH = hourWheel.getSelectedIndex();
-        const minM = (onToday && curH <= kyivSlot.minHourIdx) ? kyivSlot.minMinIdx : 0;
-        minuteWheel.setMinIndex(minM, animate);
+      function mod(n, m) {
+        return ((n % m) + m) % m;
       }
 
-      function createMomentumWheel(wheelId, trackId, options, initialIndex, onIndexChange) {
+      function createInfiniteWheel(wheelId, trackId, options, initialIndex) {
         const wheel = document.getElementById(wheelId);
         const track = document.getElementById(trackId);
         const count = options.length;
+        const half = count / 2;
 
-        let position = initialIndex;   // continuous float index
-        let velocity = 0;              // items per millisecond
-        let minIndex = 0;
-        let selectedIndex = initialIndex;
+        let position = initialIndex; // unbounded continuous float index
+        let velocity = 0;            // items per ms
+        let selectedIndex = mod(initialIndex, count);
 
         let isDragging = false;
         let dragMoved = false;
@@ -2689,39 +2639,35 @@
           el.setAttribute('role', 'option');
           el.textContent = label;
           el.addEventListener('click', () => {
-            if (dragMoved || idx < minIndex) return;
-            animateTo(idx);
+            if (dragMoved) return;
+            // Glide along the shortest circular path to the clicked item
+            let delta = idx - mod(position, count);
+            if (delta > half) delta -= count;
+            if (delta < -half) delta += count;
+            animateTo(Math.round(position) + Math.round(delta));
           });
           frag.appendChild(el);
           items.push(el);
         });
         track.appendChild(frag);
 
-        function clampRubber(rawPos) {
-          const maxIndex = count - 1;
-          if (rawPos < minIndex) {
-            return minIndex - (minIndex - rawPos) * 0.28;
-          }
-          if (rawPos > maxIndex) {
-            return maxIndex + (rawPos - maxIndex) * 0.28;
-          }
-          return rawPos;
-        }
-
         function render() {
-          const rounded = Math.max(minIndex, Math.min(count - 1, Math.round(position)));
+          const normPos = mod(position, count);
+          const rounded = mod(Math.round(position), count);
           if (rounded !== selectedIndex) {
             selectedIndex = rounded;
-            if (onIndexChange) onIndexChange(selectedIndex);
             syncPreviews();
           }
 
           for (let i = 0; i < count; i++) {
             const el = items[i];
-            const dist = i - position;
+            // Shortest signed circular distance in [-half, +half]
+            let dist = i - normPos;
+            if (dist > half) dist -= count;
+            if (dist < -half) dist += count;
             const abs = Math.abs(dist);
 
-            if (abs > 3.6) {
+            if (abs > 3.5) {
               el.style.opacity = '0';
               el.style.pointerEvents = 'none';
               el.style.transform = `translate3d(0, ${dist < 0 ? -160 : 160}px, 0) scale(0.72)`;
@@ -2729,7 +2675,7 @@
             }
 
             const y = dist * ITEM_HEIGHT;
-            const rotateX = Math.max(-62, Math.min(62, -dist * 24));
+            const rotateX = Math.max(-58, Math.min(58, -dist * 22));
             const scale = Math.max(0.78, 1.06 - abs * 0.105);
             const opacity = Math.max(0.18, 1 - abs * 0.29);
 
@@ -2737,9 +2683,7 @@
             el.style.opacity = opacity.toFixed(2);
             el.style.pointerEvents = 'auto';
 
-            const isDisabled = i < minIndex;
-            const isSel = i === rounded && !isDisabled;
-            el.classList.toggle('is-disabled', isDisabled);
+            const isSel = i === rounded;
             el.classList.toggle('is-selected', isSel);
             el.setAttribute('aria-selected', isSel ? 'true' : 'false');
           }
@@ -2753,10 +2697,9 @@
           snapTarget = null;
         }
 
-        function animateTo(targetIdx) {
+        function animateTo(targetPos) {
           stopAnim();
-          const clamped = Math.max(minIndex, Math.min(count - 1, Math.round(targetIdx)));
-          snapTarget = clamped;
+          snapTarget = Math.round(targetPos);
           velocity = 0;
           lastFrameTime = performance.now();
 
@@ -2764,8 +2707,7 @@
             const dt = Math.min(34, Math.max(1, now - lastFrameTime));
             lastFrameTime = now;
             const diff = snapTarget - position;
-            // Silky critically-damped ease towards exact row
-            const ease = 1 - Math.exp(-0.018 * dt);
+            const ease = 1 - Math.exp(-0.014 * dt);
             position += diff * ease;
             render();
 
@@ -2784,42 +2726,18 @@
 
         function startMomentum(initialVel) {
           stopAnim();
-          // Cap velocity cleanly while preserving natural fast-flick energy
-          velocity = Math.max(-0.068, Math.min(0.068, initialVel));
-          const maxIndex = count - 1;
+          // Gentler, calmer spin speed with smooth exponential deceleration
+          velocity = Math.max(-0.028, Math.min(0.028, initialVel * 0.62));
           lastFrameTime = performance.now();
 
           function step(now) {
             const dt = Math.min(34, Math.max(1, now - lastFrameTime));
             lastFrameTime = now;
-
             position += velocity * dt;
-
-            // Elastic boundary pull if drifting past valid min/max
-            if (position < minIndex) {
-              const overshoot = minIndex - position;
-              velocity *= Math.pow(0.68, dt / 16.67);
-              velocity += overshoot * 0.0008 * dt;
-              if (Math.abs(velocity) < 0.0008 && overshoot < 0.06) {
-                animateTo(minIndex);
-                return;
-              }
-            } else if (position > maxIndex) {
-              const overshoot = position - maxIndex;
-              velocity *= Math.pow(0.68, dt / 16.67);
-              velocity -= overshoot * 0.0008 * dt;
-              if (Math.abs(velocity) < 0.0008 && overshoot < 0.06) {
-                animateTo(maxIndex);
-                return;
-              }
-            } else {
-              // Smooth natural UIKit deceleration curve
-              velocity *= Math.pow(0.928, dt / 16.67);
-            }
-
+            velocity *= Math.pow(0.895, dt / 16.67);
             render();
 
-            if (Math.abs(velocity) < 0.00055) {
+            if (Math.abs(velocity) < 0.0005) {
               animateTo(position);
               return;
             }
@@ -2831,7 +2749,7 @@
 
         function recordSample(y, now) {
           samples.push({ y, t: now });
-          while (samples.length > 1 && now - samples[0].t > 95) {
+          while (samples.length > 1 && now - samples[0].t > 90) {
             samples.shift();
           }
         }
@@ -2842,9 +2760,7 @@
           const last = samples[samples.length - 1];
           const dt = last.t - first.t;
           if (dt <= 0) return 0;
-          // Dragging finger UP (negative dy) increases index (positive position velocity)
-          const dy = first.y - last.y;
-          return (dy / ITEM_HEIGHT) / dt;
+          return ((first.y - last.y) / ITEM_HEIGHT) / dt;
         }
 
         function onPointerDown(e) {
@@ -2864,7 +2780,7 @@
           if (!isDragging) return;
           const dy = e.clientY - startY;
           if (Math.abs(dy) > 4) dragMoved = true;
-          position = clampRubber(startPos - dy / ITEM_HEIGHT);
+          position = startPos - (dy * 0.85) / ITEM_HEIGHT;
           recordSample(e.clientY, performance.now());
           render();
         }
@@ -2877,7 +2793,7 @@
 
           if (!dragMoved) return;
           const vel = computeReleaseVelocity();
-          if (Math.abs(vel) > 0.0012) {
+          if (Math.abs(vel) > 0.0014) {
             startMomentum(vel);
           } else {
             animateTo(position);
@@ -2890,12 +2806,11 @@
         wheel.addEventListener('pointerup', onPointerEnd);
         wheel.addEventListener('pointercancel', onPointerEnd);
 
-        // Smooth trackpad/mouse wheel support
         let wheelSnapTimer = null;
         wheel.addEventListener('wheel', (e) => {
           e.preventDefault();
           stopAnim();
-          position = clampRubber(position + e.deltaY / (ITEM_HEIGHT * 1.6));
+          position += e.deltaY / (ITEM_HEIGHT * 2.2);
           render();
           clearTimeout(wheelSnapTimer);
           wheelSnapTimer = setTimeout(() => animateTo(position), 90);
@@ -2904,10 +2819,10 @@
         wheel.addEventListener('keydown', (e) => {
           if (e.key === 'ArrowDown') {
             e.preventDefault();
-            animateTo(selectedIndex + 1);
+            animateTo(Math.round(position) + 1);
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            animateTo(selectedIndex - 1);
+            animateTo(Math.round(position) - 1);
           }
         });
 
@@ -2915,49 +2830,15 @@
 
         return {
           getValue: () => options[selectedIndex],
-          getSelectedIndex: () => selectedIndex,
-          setMinIndex: (newMin, animate) => {
-            minIndex = Math.max(0, Math.min(count - 1, newMin));
-            if (position < minIndex || selectedIndex < minIndex) {
-              if (animate) {
-                animateTo(minIndex);
-              } else {
-                stopAnim();
-                position = minIndex;
-                selectedIndex = minIndex;
-                render();
-              }
-            } else {
-              render();
-            }
-          },
-          jumpTo: (idx) => {
-            stopAnim();
-            const safe = Math.max(minIndex, Math.min(count - 1, idx));
-            position = safe;
-            selectedIndex = safe;
-            render();
-          },
         };
       }
 
-      hourWheel = createMomentumWheel('wheelHour', 'trackHour', hourOptions, kyivSlot.minHourIdx, () => {
-        enforceTimeConstraints(true);
-      });
-      minuteWheel = createMomentumWheel('wheelMinute', 'trackMinute', minuteOptions, kyivSlot.minMinIdx, null);
-      enforceTimeConstraints(false);
+      hourWheel = createInfiniteWheel('wheelHour', 'trackHour', hourOptions, initialTime.hourIdx);
+      minuteWheel = createInfiniteWheel('wheelMinute', 'trackMinute', minuteOptions, initialTime.minIdx);
       renderCalendar();
       syncPreviews();
 
       document.getElementById('btnToTime').addEventListener('click', () => {
-        // Refresh Kyiv time clock cleanly in case the user lingered on earlier steps
-        kyivSlot = getEarliestKyivSlot(getKyivNow());
-        if (selectedDate < kyivSlot.earliestDate) {
-          selectedDate = new Date(kyivSlot.earliestDate);
-        }
-        renderCalendar();
-        enforceTimeConstraints(false);
-        syncPreviews();
         goToScreen(5);
       });
 
@@ -3168,14 +3049,6 @@
 
       btnConfirm.addEventListener('click', () => {
         if (currentScreen !== 5) return;
-        // Re-check Kyiv clock right before sending so past slots can never be submitted
-        kyivSlot = getEarliestKyivSlot(getKyivNow());
-        if (selectedDate < kyivSlot.earliestDate) {
-          selectedDate = new Date(kyivSlot.earliestDate);
-        }
-        enforceTimeConstraints(false);
-        syncPreviews();
-
         const chosenDate = formatShortDate(selectedDate);
         const chosenHour = hourWheel.getValue();
         const chosenMinute = minuteWheel.getValue();
