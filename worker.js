@@ -10,7 +10,6 @@ const ALLOWED_ORIGINS = new Set([
   'https://chrkv17.github.io',
 ]);
 
-const ALLOWED_MINUTES = new Set(['00', '15', '30', '45']);
 const DATE_RE = /^[А-Яа-яЁё]{2},\s\d{1,2}\s[а-яё]{3,4}$/;
 
 // Lightweight per-isolate rate limiter (best-effort; pair with Cloudflare WAF Rate Limit rule if needed)
@@ -102,7 +101,8 @@ export default {
       !DATE_RE.test(date) ||
       !/^\d{2}$/.test(hour) ||
       Number(hour) > 23 ||
-      !ALLOWED_MINUTES.has(minute)
+      !/^\d{2}$/.test(minute) ||
+      Number(minute) > 59
     ) {
       return jsonResponse({ ok: false, error: 'invalid_datetime' }, 400, corsHeaders);
     }

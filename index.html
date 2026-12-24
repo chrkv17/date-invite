@@ -364,7 +364,11 @@
     }
 
     .heart-stage.is-compact {
-      transform: translate3d(0, -35vh, 0) scale(0.38);
+      transform: translate3d(0, calc(-50dvh + 94px + var(--safe-top)), 0) scale(0.30);
+    }
+
+    .heart-stage.is-compact .heart-aura {
+      opacity: 0.35;
     }
 
     .heart-stage.is-finale {
@@ -1113,186 +1117,230 @@
       box-shadow: 0 0 0 3px rgba(224, 32, 72, 0.14);
     }
 
-    /* Modern Date Strip + Time Slots Visual (Screen 4) */
-    .section-label {
+    /* Clean Monthly Calendar (Screen 4) */
+    .cal-header {
       margin-top: 14px;
-      margin-bottom: 7px;
-      text-align: left;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-muted);
-      padding-left: 2px;
-    }
-
-    .day-strip {
+      margin-bottom: 10px;
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 2px 2px 6px;
-      scroll-snap-type: x proximity;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-
-    .day-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .day-pill {
-      flex: 0 0 58px;
-      height: 70px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.82);
-      background: linear-gradient(
-        160deg,
-        rgba(255, 255, 255, 0.6) 0%,
-        rgba(255, 238, 245, 0.36) 100%
-      );
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 1px;
-      font-family: var(--font-sans);
-      cursor: pointer;
-      scroll-snap-align: start;
-      box-shadow: 0 6px 14px rgba(154, 48, 82, 0.06);
-      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-      touch-action: manipulation;
+      justify-content: space-between;
+      padding: 0 2px;
     }
 
-    .day-pill:active {
-      transform: scale(0.94);
-    }
-
-    .day-pill__dow {
-      font-size: 0.68rem;
+    .cal-month-title {
+      font-size: 1.02rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-    }
-
-    .day-pill__num {
-      font-size: 1.24rem;
-      font-weight: 800;
-      line-height: 1.05;
       color: var(--ink-primary);
-      font-variant-numeric: tabular-nums;
+      text-transform: capitalize;
+      letter-spacing: -0.01em;
     }
 
-    .day-pill__mon {
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-    }
-
-    .day-pill.is-selected {
-      background: linear-gradient(155deg, rgba(255, 86, 124, 0.92), rgba(224, 32, 72, 0.94));
-      border-color: rgba(255, 224, 232, 0.95);
-      box-shadow: 0 10px 22px rgba(224, 32, 72, 0.26);
-      transform: translateY(-2px);
-    }
-
-    .day-pill.is-selected .day-pill__dow,
-    .day-pill.is-selected .day-pill__num,
-    .day-pill.is-selected .day-pill__mon {
-      color: #ffffff;
-    }
-
-    .time-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .time-chip {
-      height: 40px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      background: rgba(255, 255, 255, 0.54);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      font-size: 0.9rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(154, 48, 82, 0.05);
-      transition: transform 0.2s ease, background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
-      touch-action: manipulation;
-    }
-
-    .time-chip:active {
-      transform: scale(0.95);
-    }
-
-    .time-chip.is-selected {
-      background: linear-gradient(145deg, rgba(255, 236, 243, 0.95), rgba(255, 208, 224, 0.85));
-      border-color: rgba(224, 32, 72, 0.62);
-      color: #b4163e;
-      box-shadow: 0 8px 16px rgba(224, 32, 72, 0.14);
-    }
-
-    .time-stepper {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.44);
-      border: 1px solid rgba(255, 255, 255, 0.78);
-    }
-
-    .stepper-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stepper-btn {
-      width: 30px;
-      height: 30px;
+    .cal-nav-btn {
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.56);
       color: var(--ink-primary);
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 1.15rem;
+      font-weight: 600;
       line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.16s ease, background 0.16s ease;
+      box-shadow: 0 4px 12px rgba(154, 48, 82, 0.06);
+      transition: transform 0.18s ease, background 0.18s ease, opacity 0.18s ease;
       touch-action: manipulation;
     }
 
-    .stepper-btn:active {
-      transform: scale(0.9);
-      background: rgba(255, 224, 234, 0.95);
+    .cal-nav-btn:active {
+      transform: scale(0.92);
     }
 
-    .stepper-val {
-      min-width: 28px;
-      text-align: center;
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #b4163e;
-      font-variant-numeric: tabular-nums;
+    .cal-nav-btn:disabled {
+      opacity: 0.32;
+      pointer-events: none;
     }
 
-    .stepper-sep {
-      font-size: 1.05rem;
-      font-weight: 800;
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      margin-bottom: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--ink-muted);
+      text-align: center;
     }
 
-    .picker-preview {
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      min-height: 236px;
+      align-content: start;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      width: 100%;
+      max-width: 42px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .cal-day:active:not(:disabled) {
+      transform: scale(0.9);
+    }
+
+    .cal-day.is-today:not(.is-selected) {
+      border-color: rgba(224, 32, 72, 0.38);
+      color: #c21e47;
+      font-weight: 700;
+    }
+
+    .cal-day.is-selected {
+      background: linear-gradient(145deg, #ff547a, #e02048);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(224, 32, 72, 0.28);
+      transform: scale(1.04);
+    }
+
+    .cal-day.is-disabled {
+      color: rgba(62, 23, 38, 0.24);
+      pointer-events: none;
+    }
+
+    .cal-day.is-empty {
+      pointer-events: none;
+    }
+
+    /* Authentic iOS Alarm Time Wheel Picker (Screen 5) */
+    .ios-time-wrap {
+      position: relative;
+      margin: 18px auto 6px;
+      width: 100%;
+      max-width: 280px;
+      height: calc(var(--wheel-item-h) * 5);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 0 18px;
+      overflow: hidden;
+    }
+
+    .ios-time-pill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: calc(var(--wheel-item-h) + 2px);
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.80) 0%,
+        rgba(255, 236, 243, 0.56) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 8px 22px rgba(186, 44, 86, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ios-wheel {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      touch-action: pan-y;
+      cursor: grab;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.28) 18%,
+        rgba(0, 0, 0, 1) 42%,
+        rgba(0, 0, 0, 1) 58%,
+        rgba(0, 0, 0, 0.28) 82%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.28) 18%,
+        rgba(0, 0, 0, 1) 42%,
+        rgba(0, 0, 0, 1) 58%,
+        rgba(0, 0, 0, 0.28) 82%,
+        transparent 100%
+      );
+    }
+
+    .ios-wheel:focus,
+    .ios-wheel:focus-visible {
+      outline: none;
+    }
+
+    .ios-wheel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ios-wheel.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+    }
+
+    .ios-wheel-track {
+      padding-top: calc(var(--wheel-item-h) * 2);
+      padding-bottom: calc(var(--wheel-item-h) * 2);
+    }
+
+    .ios-wheel-item {
+      height: var(--wheel-item-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.56rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: rgba(62, 23, 38, 0.56);
+      font-variant-numeric: tabular-nums;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      transform-origin: center;
+      cursor: pointer;
+      transition: color 0.14s ease, font-weight 0.14s ease;
+    }
+
+    .ios-wheel-item.is-selected {
+      color: #b4163e;
+      font-weight: 700;
+    }
+
+        .picker-preview {
       margin-top: 12px;
       display: inline-flex;
       align-items: center;
@@ -1417,7 +1465,7 @@
         transform: translate3d(0, -20vh, 0) scale(0.72);
       }
       .heart-stage.is-compact {
-        transform: translate3d(0, -39vh, 0) scale(0.3);
+        transform: translate3d(0, calc(-50dvh + 84px + var(--safe-top)), 0) scale(0.26);
       }
       .heart-stage.is-finale {
         transform: translate3d(0, -24vh, 0) scale(0.72);
@@ -1499,6 +1547,7 @@
     <span class="step-dot" data-step="3"></span>
     <span class="step-dot" data-step="4"></span>
     <span class="step-dot" data-step="5"></span>
+    <span class="step-dot" data-step="6"></span>
   </div>
 
   <!-- Central Large Pixel-Art Red Heart -->
@@ -1558,10 +1607,10 @@
       <div class="glass-card glass-card--picker">
         <div class="card-nav">
           <button type="button" class="back-btn" data-back="1">‹ Назад</button>
-          <span class="step-badge">Шаг 1 из 3</span>
+          <span class="step-badge">Шаг 1 из 4</span>
         </div>
         <h2 class="card-title">Куда пойдём покушать?</h2>
-        <p class="card-subtitle">Можно выбрать один или несколько вариантов</p>
+        <p class="card-subtitle">Можно выбрать несколько или свой вариант</p>
 
         <div class="choice-grid" id="cuisineGrid" role="group" aria-label="Выбор кухни">
           <button type="button" class="choice-card" data-cuisine="Грузинская" aria-pressed="false">
@@ -1642,7 +1691,7 @@
       <div class="glass-card glass-card--picker">
         <div class="card-nav">
           <button type="button" class="back-btn" data-back="2">‹ Назад</button>
-          <span class="step-badge">Шаг 2 из 3</span>
+          <span class="step-badge">Шаг 2 из 4</span>
         </div>
         <h2 class="card-title">Есть ли у тебя аллергия?</h2>
         <p class="card-subtitle">Чтобы всё точно было вкусно и комфортно</p>
@@ -1675,37 +1724,57 @@
       </div>
     </section>
 
-    <!-- Screen 4: Modern Date Strip & Time Picker -->
-    <section class="screen screen--step is-future" id="screen4" aria-label="Выбор даты и времени">
+    <!-- Screen 4: Clean Monthly Calendar Date Picker -->
+    <section class="screen screen--step is-future" id="screen4" aria-label="Выбор даты">
       <div class="glass-card glass-card--picker">
         <div class="card-nav">
           <button type="button" class="back-btn" data-back="3">‹ Назад</button>
-          <span class="step-badge">Шаг 3 из 3</span>
+          <span class="step-badge">Шаг 3 из 4</span>
         </div>
-        <h2 class="card-title">Когда тебе удобно?</h2>
-        <p class="card-subtitle">Выбери день и время встречи</p>
+        <h2 class="card-title">Выбери день встречи</h2>
 
-        <div class="section-label">День</div>
-        <div class="day-strip" id="dayStrip" role="listbox" aria-label="Выбор дня"></div>
-
-        <div class="section-label">Быстрый выбор времени</div>
-        <div class="time-grid" id="timeGrid" role="group" aria-label="Время встречи"></div>
-
-        <div class="time-stepper" aria-label="Точная настройка времени">
-          <span class="stepper-group">
-            <button type="button" class="stepper-btn" id="hourDec" aria-label="Минус час">−</button>
-            <span class="stepper-val" id="hourVal">19</span>
-            <button type="button" class="stepper-btn" id="hourInc" aria-label="Плюс час">+</button>
-          </span>
-          <span class="stepper-sep">:</span>
-          <span class="stepper-group">
-            <button type="button" class="stepper-btn" id="minDec" aria-label="Минус 15 минут">−</button>
-            <span class="stepper-val" id="minVal">00</span>
-            <button type="button" class="stepper-btn" id="minInc" aria-label="Плюс 15 минут">+</button>
-          </span>
+        <div class="cal-header">
+          <button type="button" class="cal-nav-btn" id="calPrev" aria-label="Предыдущий месяц">‹</button>
+          <span class="cal-month-title" id="calMonthTitle"></span>
+          <button type="button" class="cal-nav-btn" id="calNext" aria-label="Следующий месяц">›</button>
         </div>
 
-        <div class="picker-preview" id="pickerPreview" aria-live="polite"></div>
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+        </div>
+
+        <div class="cal-grid" id="calGrid" role="grid" aria-label="Календарь"></div>
+
+        <div class="picker-preview" id="datePreview" aria-live="polite"></div>
+
+        <button type="button" class="glass-btn glass-btn--yes glass-btn--full" id="btnToTime">
+          Дальше
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 5: Authentic iOS Alarm Time Wheel Picker -->
+    <section class="screen screen--step is-future" id="screen5" aria-label="Выбор времени">
+      <div class="glass-card glass-card--picker">
+        <div class="card-nav">
+          <button type="button" class="back-btn" data-back="4">‹ Назад</button>
+          <span class="step-badge">Шаг 4 из 4</span>
+        </div>
+        <h2 class="card-title">Во сколько встретимся?</h2>
+
+        <div class="ios-time-wrap" role="group" aria-label="Выбор времени">
+          <div class="ios-time-pill" aria-hidden="true"></div>
+
+          <div class="ios-wheel" id="wheelHour" role="listbox" aria-label="Часы" tabindex="0">
+            <div class="ios-wheel-track" id="trackHour"></div>
+          </div>
+
+          <div class="ios-wheel" id="wheelMinute" role="listbox" aria-label="Минуты" tabindex="0">
+            <div class="ios-wheel-track" id="trackMinute"></div>
+          </div>
+        </div>
+
+        <div class="picker-preview" id="timePreview" aria-live="polite"></div>
 
         <button type="button" class="glass-btn glass-btn--yes glass-btn--full" id="btnConfirm">
           Подтвердить
@@ -1713,8 +1782,8 @@
       </div>
     </section>
 
-    <!-- Screen 5: Finale Celebration -->
-    <section class="screen screen--finale is-future" id="screen5" aria-label="Финальное сообщение">
+    <!-- Screen 6: Finale Celebration -->
+    <section class="screen screen--finale is-future" id="screen6" aria-label="Финальное сообщение">
       <div class="glass-card glass-card--finale">
         <div class="pixel-kicker" aria-hidden="true">♡ ура! ♡</div>
         <h2 class="card-title">Я самый счастливый!</h2>
@@ -2030,6 +2099,7 @@
         document.getElementById('screen3'),
         document.getElementById('screen4'),
         document.getElementById('screen5'),
+        document.getElementById('screen6'),
       ];
       const heartStage = document.getElementById('heartStage');
       const btnYes = document.getElementById('btnYes');
@@ -2042,7 +2112,7 @@
 
       function goToScreen(num) {
         currentScreen = num;
-        for (let i = 1; i <= 5; i++) {
+        for (let i = 1; i <= 6; i++) {
           const el = screens[i];
           if (!el) continue;
           el.classList.toggle('is-active', i === num);
@@ -2050,8 +2120,8 @@
           el.classList.toggle('is-future', i > num);
         }
 
-        heartStage.classList.toggle('is-compact', num >= 2 && num <= 4);
-        heartStage.classList.toggle('is-finale', num === 5);
+        heartStage.classList.toggle('is-compact', num >= 2 && num <= 5);
+        heartStage.classList.toggle('is-finale', num === 6);
 
         stepDots.forEach((dot) => {
           dot.classList.toggle('is-active', Number(dot.getAttribute('data-step')) === num);
@@ -2065,7 +2135,7 @@
       document.querySelectorAll('[data-back]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = Number(btn.getAttribute('data-back'));
-          if (target >= 1 && target <= 4) goToScreen(target);
+          if (target >= 1 && target <= 5) goToScreen(target);
         });
       });
 
@@ -2240,23 +2310,39 @@
       const btnToAllergies = document.getElementById('btnToAllergies');
       const selectedCuisines = new Set();
 
+      function syncCuisineUI() {
+        cuisineCards.forEach((c) => {
+          const v = c.getAttribute('data-cuisine');
+          const active = selectedCuisines.has(v);
+          c.classList.toggle('is-selected', active);
+          c.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        cuisineCustomWrap.classList.toggle('is-open', selectedCuisines.has('custom'));
+      }
+
       cuisineCards.forEach((card) => {
         card.addEventListener('click', () => {
           const val = card.getAttribute('data-cuisine');
-          if (selectedCuisines.has(val)) {
-            selectedCuisines.delete(val);
-            card.classList.remove('is-selected');
-            card.setAttribute('aria-pressed', 'false');
+          if (val === 'custom') {
+            if (selectedCuisines.has('custom')) {
+              selectedCuisines.delete('custom');
+            } else {
+              // Selecting custom option resets all other choices
+              selectedCuisines.clear();
+              selectedCuisines.add('custom');
+            }
           } else {
-            selectedCuisines.add(val);
-            card.classList.add('is-selected');
-            card.setAttribute('aria-pressed', 'true');
+            // Selecting any preset clears custom option
+            selectedCuisines.delete('custom');
+            if (selectedCuisines.has(val)) {
+              selectedCuisines.delete(val);
+            } else {
+              selectedCuisines.add(val);
+            }
           }
           cuisineHint.textContent = '';
-
-          const customOn = selectedCuisines.has('custom');
-          cuisineCustomWrap.classList.toggle('is-open', customOn);
-          if (customOn && val === 'custom') {
+          syncCuisineUI();
+          if (val === 'custom' && selectedCuisines.has('custom')) {
             setTimeout(() => cuisineCustomInput.focus(), 180);
           }
         });
@@ -2314,8 +2400,18 @@
           if (val === 'none') {
             selectedAllergies.clear();
             selectedAllergies.add('none');
+          } else if (val === 'custom') {
+            if (selectedAllergies.has('custom')) {
+              selectedAllergies.clear();
+              selectedAllergies.add('none');
+            } else {
+              // Selecting custom allergy resets all other choices
+              selectedAllergies.clear();
+              selectedAllergies.add('custom');
+            }
           } else {
             selectedAllergies.delete('none');
+            selectedAllergies.delete('custom');
             if (selectedAllergies.has(val)) {
               selectedAllergies.delete(val);
             } else {
@@ -2351,122 +2447,278 @@
       });
 
       /* ---------------------------------------------------------------
-         6C. Modern Day Strip & Time Slots Picker (Screen 4)
+         6C. Clean Monthly Calendar (Screen 4)
       --------------------------------------------------------------- */
       const DAY_NAMES_RU = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-      const MONTH_NAMES_RU = [
+      const MONTH_SHORT_RU = [
         'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
         'июл', 'авг', 'сен', 'окт', 'ноя', 'дек',
       ];
-      const MINUTE_STEPS = [0, 15, 30, 45];
-      const QUICK_TIMES = [
-        '12:00', '14:00', '16:00',
-        '17:30', '18:00', '19:00',
-        '19:30', '20:00', '21:00',
+      const MONTH_FULL_RU = [
+        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
       ];
 
-      function buildDateOptions() {
-        const list = [];
-        const base = new Date();
-        base.setHours(12, 0, 0, 0);
-        for (let i = 0; i < 14; i++) {
-          const d = new Date(base);
-          d.setDate(base.getDate() + i);
-          const dow = DAY_NAMES_RU[d.getDay()];
-          const dayNum = d.getDate();
-          const month = MONTH_NAMES_RU[d.getMonth()];
-          list.push({
-            dow,
-            dayNum,
-            month,
-            label: `${dow}, ${dayNum} ${month}`,
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Default to tomorrow
+      const defaultDate = new Date(today);
+      defaultDate.setDate(today.getDate() + 1);
+
+      let selectedDate = new Date(defaultDate);
+      let viewYear = selectedDate.getFullYear();
+      let viewMonth = selectedDate.getMonth();
+
+      const minMonthKey = today.getFullYear() * 12 + today.getMonth();
+      const maxMonthKey = minMonthKey + 3;
+
+      const calMonthTitleEl = document.getElementById('calMonthTitle');
+      const calGridEl = document.getElementById('calGrid');
+      const calPrevBtn = document.getElementById('calPrev');
+      const calNextBtn = document.getElementById('calNext');
+      const datePreviewEl = document.getElementById('datePreview');
+      const timePreviewEl = document.getElementById('timePreview');
+
+      function formatShortDate(d) {
+        return `${DAY_NAMES_RU[d.getDay()]}, ${d.getDate()} ${MONTH_SHORT_RU[d.getMonth()]}`;
+      }
+
+      function sameDay(a, b) {
+        return a.getFullYear() === b.getFullYear() &&
+               a.getMonth() === b.getMonth() &&
+               a.getDate() === b.getDate();
+      }
+
+      function renderCalendar() {
+        calMonthTitleEl.textContent = `${MONTH_FULL_RU[viewMonth]} ${viewYear}`;
+        const curKey = viewYear * 12 + viewMonth;
+        calPrevBtn.disabled = curKey <= minMonthKey;
+        calNextBtn.disabled = curKey >= maxMonthKey;
+
+        calGridEl.innerHTML = '';
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < startOffset; i++) {
+          const blank = document.createElement('span');
+          blank.className = 'cal-day is-empty';
+          frag.appendChild(blank);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(viewYear, viewMonth, day);
+          d.setHours(0, 0, 0, 0);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day';
+          btn.textContent = String(day);
+
+          const isPast = d < today;
+          if (isPast) {
+            btn.classList.add('is-disabled');
+            btn.disabled = true;
+          }
+          if (sameDay(d, today)) btn.classList.add('is-today');
+          if (sameDay(d, selectedDate)) {
+            btn.classList.add('is-selected');
+            btn.setAttribute('aria-pressed', 'true');
+          } else {
+            btn.setAttribute('aria-pressed', 'false');
+          }
+
+          if (!isPast) {
+            btn.addEventListener('click', () => {
+              selectedDate = d;
+              renderCalendar();
+              syncPreviews();
+            });
+          }
+          frag.appendChild(btn);
+        }
+
+        calGridEl.appendChild(frag);
+      }
+
+      calPrevBtn.addEventListener('click', () => {
+        const curKey = viewYear * 12 + viewMonth;
+        if (curKey <= minMonthKey) return;
+        viewMonth -= 1;
+        if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+        renderCalendar();
+      });
+
+      calNextBtn.addEventListener('click', () => {
+        const curKey = viewYear * 12 + viewMonth;
+        if (curKey >= maxMonthKey) return;
+        viewMonth += 1;
+        if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+        renderCalendar();
+      });
+
+      /* ---------------------------------------------------------------
+         6D. Authentic iOS Alarm Time Wheel Picker (Screen 5)
+      --------------------------------------------------------------- */
+      const ITEM_HEIGHT = 44;
+      const hourOptions = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+      const minuteOptions = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+
+      let hourWheel = null;
+      let minuteWheel = null;
+
+      function syncPreviews() {
+        const dLabel = formatShortDate(selectedDate);
+        datePreviewEl.textContent = dLabel;
+        if (hourWheel && minuteWheel) {
+          timePreviewEl.textContent = `${dLabel}  •  ${hourWheel.getValue()}:${minuteWheel.getValue()}`;
+        }
+      }
+
+      function createTimeWheel(wheelId, trackId, options, initialIndex) {
+        const wheel = document.getElementById(wheelId);
+        const track = document.getElementById(trackId);
+        const items = [];
+        let selectedIndex = initialIndex;
+        let rafId = null;
+
+        const frag = document.createDocumentFragment();
+        options.forEach((label, idx) => {
+          const el = document.createElement('div');
+          el.className = 'ios-wheel-item';
+          el.setAttribute('role', 'option');
+          el.setAttribute('aria-selected', idx === initialIndex ? 'true' : 'false');
+          el.textContent = label;
+          el.addEventListener('click', () => {
+            if (dragMoved) return;
+            scrollToIndex(idx, true);
+          });
+          frag.appendChild(el);
+          items.push(el);
+        });
+        track.appendChild(frag);
+
+        function applyVisuals() {
+          const pos = wheel.scrollTop / ITEM_HEIGHT;
+          const clampedIdx = Math.max(0, Math.min(options.length - 1, Math.round(pos)));
+          if (clampedIdx !== selectedIndex) {
+            selectedIndex = clampedIdx;
+            syncPreviews();
+          }
+          for (let i = 0; i < items.length; i++) {
+            const dist = i - pos;
+            const abs = Math.abs(dist);
+            const scale = Math.max(0.76, 1.06 - abs * 0.11);
+            const rotateX = Math.max(-56, Math.min(56, -dist * 22));
+            const opacity = Math.max(0.22, 1 - abs * 0.28);
+            const el = items[i];
+            el.style.transform = `perspective(280px) rotateX(${rotateX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+            el.style.opacity = opacity.toFixed(2);
+            const isSel = i === clampedIdx;
+            el.classList.toggle('is-selected', isSel);
+            el.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          }
+        }
+
+        function scheduleVisuals() {
+          if (rafId !== null) return;
+          rafId = requestAnimationFrame(() => {
+            rafId = null;
+            applyVisuals();
           });
         }
-        return list;
+
+        function scrollToIndex(idx, smooth) {
+          const safe = Math.max(0, Math.min(options.length - 1, idx));
+          wheel.scrollTo({ top: safe * ITEM_HEIGHT, behavior: smooth ? 'smooth' : 'auto' });
+        }
+
+        wheel.addEventListener('scroll', scheduleVisuals, { passive: true });
+
+        let dragging = false;
+        let dragMoved = false;
+        let pointerCaptured = false;
+        let startY = 0;
+        let startScrollTop = 0;
+
+        wheel.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          dragging = true;
+          dragMoved = false;
+          pointerCaptured = false;
+          startY = e.clientY;
+          startScrollTop = wheel.scrollTop;
+        });
+
+        wheel.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dy = e.clientY - startY;
+          if (!dragMoved && Math.abs(dy) > 4) {
+            dragMoved = true;
+            wheel.classList.add('is-dragging');
+            try {
+              wheel.setPointerCapture(e.pointerId);
+              pointerCaptured = true;
+            } catch (_) {}
+          }
+          if (dragMoved) {
+            wheel.scrollTop = startScrollTop - dy;
+            scheduleVisuals();
+          }
+        });
+
+        function endDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          wheel.classList.remove('is-dragging');
+          if (pointerCaptured) {
+            try { wheel.releasePointerCapture(e.pointerId); } catch (_) {}
+            pointerCaptured = false;
+          }
+          if (dragMoved) {
+            scrollToIndex(Math.round(wheel.scrollTop / ITEM_HEIGHT), true);
+            setTimeout(() => { dragMoved = false; }, 60);
+          }
+        }
+
+        wheel.addEventListener('pointerup', endDrag);
+        wheel.addEventListener('pointercancel', endDrag);
+
+        wheel.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            scrollToIndex(selectedIndex + 1, true);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            scrollToIndex(selectedIndex - 1, true);
+          }
+        });
+
+        wheel.scrollTop = initialIndex * ITEM_HEIGHT;
+        applyVisuals();
+
+        return {
+          getValue: () => options[selectedIndex],
+          refreshVisuals: () => {
+            wheel.scrollTop = selectedIndex * ITEM_HEIGHT;
+            applyVisuals();
+          },
+        };
       }
 
-      const dateOptions = buildDateOptions();
-      let selectedDateIdx = 1; // tomorrow by default
-      let selectedHour = 19;
-      let selectedMinStepIdx = 0; // 00
+      hourWheel = createTimeWheel('wheelHour', 'trackHour', hourOptions, 19);
+      minuteWheel = createTimeWheel('wheelMinute', 'trackMinute', minuteOptions, 0);
+      renderCalendar();
+      syncPreviews();
 
-      const dayStripEl = document.getElementById('dayStrip');
-      const timeGridEl = document.getElementById('timeGrid');
-      const hourValEl = document.getElementById('hourVal');
-      const minValEl = document.getElementById('minVal');
-      const previewEl = document.getElementById('pickerPreview');
-
-      function pad2(n) {
-        return String(n).padStart(2, '0');
-      }
-
-      const dayButtons = dateOptions.map((opt, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'day-pill';
-        btn.setAttribute('role', 'option');
-        btn.innerHTML = `<span class="day-pill__dow">${opt.dow}</span><span class="day-pill__num">${opt.dayNum}</span><span class="day-pill__mon">${opt.month}</span>`;
-        btn.addEventListener('click', () => {
-          selectedDateIdx = idx;
-          syncDateTimeUI();
-          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      document.getElementById('btnToTime').addEventListener('click', () => {
+        goToScreen(5);
+        requestAnimationFrame(() => {
+          hourWheel.refreshVisuals();
+          minuteWheel.refreshVisuals();
         });
-        dayStripEl.appendChild(btn);
-        return btn;
       });
-
-      const timeButtons = QUICK_TIMES.map((slot) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'time-chip';
-        btn.textContent = slot;
-        btn.addEventListener('click', () => {
-          const [hStr, mStr] = slot.split(':');
-          selectedHour = Number(hStr);
-          selectedMinStepIdx = Math.max(0, MINUTE_STEPS.indexOf(Number(mStr)));
-          syncDateTimeUI();
-        });
-        timeGridEl.appendChild(btn);
-        return btn;
-      });
-
-      function syncDateTimeUI() {
-        const hStr = pad2(selectedHour);
-        const mStr = pad2(MINUTE_STEPS[selectedMinStepIdx]);
-        const currentTime = `${hStr}:${mStr}`;
-
-        dayButtons.forEach((btn, idx) => {
-          const active = idx === selectedDateIdx;
-          btn.classList.toggle('is-selected', active);
-          btn.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        timeButtons.forEach((btn, idx) => {
-          btn.classList.toggle('is-selected', QUICK_TIMES[idx] === currentTime);
-        });
-
-        hourValEl.textContent = hStr;
-        minValEl.textContent = mStr;
-        previewEl.textContent = `${dateOptions[selectedDateIdx].label}  •  ${currentTime}`;
-      }
-
-      document.getElementById('hourDec').addEventListener('click', () => {
-        selectedHour = (selectedHour + 23) % 24;
-        syncDateTimeUI();
-      });
-      document.getElementById('hourInc').addEventListener('click', () => {
-        selectedHour = (selectedHour + 1) % 24;
-        syncDateTimeUI();
-      });
-      document.getElementById('minDec').addEventListener('click', () => {
-        selectedMinStepIdx = (selectedMinStepIdx + MINUTE_STEPS.length - 1) % MINUTE_STEPS.length;
-        syncDateTimeUI();
-      });
-      document.getElementById('minInc').addEventListener('click', () => {
-        selectedMinStepIdx = (selectedMinStepIdx + 1) % MINUTE_STEPS.length;
-        syncDateTimeUI();
-      });
-
-      syncDateTimeUI();
 
       /* ---------------------------------------------------------------
          7. Confetti Celebration (canvas-confetti CDN + graceful guard)
@@ -2669,15 +2921,15 @@
       }
 
       heartTap.addEventListener('click', () => {
-        if (currentScreen !== 5) return;
+        if (currentScreen !== 6) return;
         fireCelebrationConfetti();
       });
 
       btnConfirm.addEventListener('click', () => {
-        if (currentScreen !== 4) return;
-        const chosenDate = dateOptions[selectedDateIdx].label;
-        const chosenHour = pad2(selectedHour);
-        const chosenMinute = pad2(MINUTE_STEPS[selectedMinStepIdx]);
+        if (currentScreen !== 5) return;
+        const chosenDate = formatShortDate(selectedDate);
+        const chosenHour = hourWheel.getValue();
+        const chosenMinute = minuteWheel.getValue();
         const cuisineText = getCuisineSummary() || 'По настроению';
         const allergyText = getAllergySummary();
 
@@ -2694,7 +2946,7 @@
         summaryAllergyEl.textContent = `Аллергия: ${allergyText}`;
 
         // Transition smoothly to Finale with calm pulsing heart & bright confetti
-        goToScreen(5);
+        goToScreen(6);
         fireCelebrationConfetti();
 
         // Dispatch notification asynchronously (never blocks transition)
